@@ -1,12 +1,12 @@
-const caseKey='replicaInvestigations'
+const caseKey=demo?'demoInvestigations':'replicaInvestigations'
 let cases=[]
 try{cases=JSON.parse(localStorage.getItem(caseKey)||'[]')}catch{}
 const caseButton=document.createElement('button')
 caseButton.textContent='Investigations'
 caseButton.onclick=caseHistory
-gpuButton.after(caseButton)
+if(demo)document.querySelector('nav .status').before(caseButton);else gpuButton.after(caseButton)
 function attachInvestigation(){
-  if(!current||$('investButton'))return
+  if(!current||!$('analysis')||$('investButton'))return
   const b=document.createElement('button')
   b.id='investButton'
   b.textContent='Investigate discrepancy →'
@@ -63,7 +63,7 @@ function openInvestigation(gpuRun){
   invElement(note,'b','Four local roles')
   invElement(note,'p','The protocol auditor, sensitivity analyst and error analyst review separate measurements. The review lead weighs their suggestions and selects a follow-up.')
   const aiLabel=invElement(root,'label','Use Qwen for the review. Fall back to rules if unavailable.')
-  const ai=document.createElement('input');ai.type='checkbox';ai.checked=true;ai.className='compact';aiLabel.prepend(ai)
+  const ai=document.createElement('input');ai.type='checkbox';ai.checked=!demo;aiLabel.hidden=demo;ai.className='compact';aiLabel.prepend(ai)
   const actions=invElement(root,'div','','row')
   invElement(actions,'button','← Back','link').onclick=()=>gpuRun?openGPU():modal.close()
   invElement(actions,'button','Start investigation','primary').onclick=async()=>{
@@ -77,7 +77,7 @@ function openInvestigation(gpuRun){
     invElement(root,'progress','')
     invElement(root,'small','You can close this window. The report will appear under Investigations.')
     try{
-      const doc=await api('/investigate',JSON.stringify(payload),true)
+      const doc=await api(demo?'/demo/tools/investigate':'/investigate',JSON.stringify(demo?payload.config:payload),true)
       doc.aiRequested=payload.ai
       doc.label=gpuRun?'GPU run '+gpuRun.id.slice(0,8):p.title
       cases=[doc,...cases].slice(0,20)
@@ -141,6 +141,6 @@ function caseReport(d){
   invElement(details,'pre',JSON.stringify({settings:d.config,versions:d.versions},null,2))
   const actions=invElement(root,'div','','row')
   invElement(actions,'button','All investigations','link').onclick=caseHistory
-  invElement(actions,'button','Test corrections').onclick=()=>researchLab(d.config,'Investigation · '+d.kind)
+  invElement(actions,'button','Test corrections').onclick=()=>demo?demoOptimize(d.config):researchLab(d.config,'Investigation · '+d.kind)
   invElement(actions,'button','Export report JSON','primary').onclick=()=>saveCode('ReplicaAI-investigation.json',new Blob([JSON.stringify({...d,summary:findings(d)},null,2)],{type:'application/json'}))
 }

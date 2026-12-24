@@ -31,7 +31,7 @@ async function generateProject(){
   const p=Object.fromEntries(keys.map(k=>[k,$(k).value]))
   const ui=codeWindow('Python project',[p.dataset,p.model,p.protocol,p.scale].join(' · '),'Building an independent scikit-learn experiment…')
   try{
-    const data=await api('/code/generate',JSON.stringify(p),true)
+    const data=await api(demo?'/demo/tools/generate':'/code/generate',JSON.stringify(p),true)
     ui.present(data.code,'experiment.py')
     ui.set('Syntax checked. Verify to run this script and compare its outputs with the built-in runner.')
     ui.button('Download project ZIP',()=>{
@@ -40,9 +40,9 @@ async function generateProject(){
     })
     const verify=ui.button('Run & verify',async()=>{
       verify.disabled=true
-      ui.set('Running the script and the reference experiment locally…')
+      ui.set('Running the generated script and the reference experiment…')
       try{
-        const v=await api('/code/verify',JSON.stringify(p),true)
+        const v=await api(demo?'/demo/tools/verify':'/code/verify',JSON.stringify(p),true)
         if(v.digest!==data.digest)throw Error('Source changed. Regenerate the project and retry.')
         ui.set((v.passed?v.checks+' checks matched · '+pct(v.results.accuracy)+' accuracy · '+v.results.correct+' of '+v.results.tested+' correct. This verifies agreement with ReplicaAI only.':'Differences found in '+v.mismatch.join(', '))+(v.warnings?' Python warnings: '+v.warnings:''),v.passed&&!v.warnings?'ok':'warn')
         verify.remove()

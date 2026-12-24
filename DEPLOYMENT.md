@@ -2,7 +2,9 @@
 
 ## Optional public demo
 
-Set REPLICA_PUBLIC_DEMO=1 to serve the reproduction lab at / without sign-in. Keep REPLICA_PASSWORD configured for /workspace and all private APIs. Public POST /demo/run accepts only small configurations for Iris and Wine. A shared CPU lock, one-second admission interval and bounded cache limit repeated work on a single instance. The public page keeps a separate browser history. Set the flag to 0 and restart to restore private access to the root page. Render Free uses REPLICA_EPHEMERAL=1 and discards server changes on sleep or restart.
+Set REPLICA_PUBLIC_DEMO=1 to serve the reproduction lab at / without sign-in. Keep REPLICA_PASSWORD configured for /workspace and all private APIs. Run `python pdf_assets.py` for a non-Docker installation. Docker fetches the digest-pinned PDF.js modules and license at build time.
+
+Public runs and tools accept only a small fixed settings object. The browser reads uploaded files locally. Verification regenerates an allowlisted sklearn program from validated fields. CPU work is serialized with a shared lock and admission interval. The public page keeps a separate browser history. Set the flag to 0 and restart to restore private access to the root page. Render Free uses REPLICA_EPHEMERAL=1 and discards server changes on sleep or restart. Archived rankings and the trainer are public repository files. Browser notes and uploaded text are never added to these files.
 
 ## Runtime and trust boundary
 

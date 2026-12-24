@@ -35,7 +35,7 @@ class PublicDemoTests(unittest.TestCase):
         self.assertEqual(self.client.post('/run').status_code, 401)
 
     def test_limits(self):
-        for fields in [dict(dataset='Digits'), dict(model='Decision tree'), dict(seed=-1),
+        for fields in [dict(dataset='MNIST'), dict(model='Decision tree'), dict(seed=-1),
                        dict(param=0), dict(target=110), dict(paper='abc'), dict(model=[])]:
             self.assertEqual(self.post(**fields).status_code, 400)
         self.assertEqual(self.post(model='a' * 2049).status_code, 413)
@@ -48,3 +48,25 @@ class PublicDemoTests(unittest.TestCase):
         self.assertEqual((result['correct'], result['tested']), (144, 150))
         wine = self.post(dataset='Wine', model='Gaussian NB', protocol='5 folds')
         self.assertIn(wine.status_code, [200, 429])
+
+    def test_public_tools_only_accept_settings(self):
+        for body in [dict(self.settings, code='ignored'), dict(self.settings, paper='private'),
+                     dict(self.settings, model='custom')]:
+            response = self.client.post('/demo/tools/verify', json=body, headers={'X-Replica':'1'})
+            self.assertEqual(response.status_code, 400)
+        for path in ['/extract', '/code/verify', '/research/start', '/discovery/library']:
+            self.assertEqual(self.client.post(path, headers={'X-Replica':'1'}).status_code, 401)
+        self.assertEqual(self.client.get('/demo/assets/production.py').status_code, 404)
+
+    def test_agent_uses_holdout(self):
+        result = self.client.post('/demo/tools/optimize', json=self.settings,
+                                  headers={'X-Replica':'1'}).get_json()
+        self.assertEqual(result['baseline']['testRows'], result['final']['testRows'])
+        self.assertEqual(result['final']['tested'], 30)
+        self.assertEqual(len(result['trials']), 3)
+        scores = [trial['score'] for trial in result['trials']]
+        self.assertEqual(scores.index(max(scores)), result['selected'])
+
+    def test_four_datasets(self):
+        result = self.post(dataset='Digits', protocol='5 folds', model='Gaussian NB')
+        self.assertEqual(result.get_json()['tested'], 1797)

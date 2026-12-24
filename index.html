@@ -179,7 +179,7 @@ dialog:has(#lab){width:min(1010px,96vw);max-height:94vh}
 <div class="grid"><section><div class="row"><div class="title"><span class="icon" id="doc"></span>Experiment setup</div><!-- private --><button class="link" onclick="importPaper()">+ New paper</button><!-- end private --></div>
 <div class="source"><strong id="paperTitle"></strong><p id="citation"></p></div>
 <form id="setup"><div class="fields">
-<label>Dataset<select id="dataset" required><option value="">Choose dataset</option><option>Iris</option><option>Wine</option><!-- private --><option>Breast cancer (WDBC)</option><option>Digits</option><!-- end private --></select></label>
+<label>Dataset<select id="dataset" required><option value="">Choose dataset</option><option>Iris</option><option>Wine</option><option>Breast cancer (WDBC)</option><option>Digits</option></select></label>
 <label>Classifier<select id="model" required><option value="">Choose classifier</option><option>KNN</option><option>Logistic regression</option><option>Decision tree</option><option>Gaussian NB</option></select></label>
 <label>Evaluation<select id="protocol" required><option value="">Choose protocol</option><option>Leave one out</option><option>5 folds</option><option>10 folds</option><option>80/20 split</option></select></label>
 <label>Feature scaling<select id="scale" required><option value="">Choose scaling</option><option>Raw</option><option>Standardized</option></select></label>
@@ -187,7 +187,7 @@ dialog:has(#lab){width:min(1010px,96vw);max-height:94vh}
 <label>Random seed<input id="seed" type="number" min="0" max="4294967295" required></label>
 <label>Published accuracy (%)<input id="target" type="number" step="any" min="0" max="100" required></label>
 <div class="hint" id="assumptions" style="align-self:center"></div></div>
-<div id="notice" role="alert"></div><button class="primary" id="go">▷ &nbsp; Run reproduction</button><!-- private --><button type="button" id="generate" onclick="generateProject()">&lt;/&gt; &nbsp; Generate Python project</button><!-- end private --></form></section>
+<div id="notice" role="alert"></div><button class="primary" id="go">▷ &nbsp; Run reproduction</button><button type="button" id="generate" onclick="generateProject()">&lt;/&gt; &nbsp; Generate Python project</button></form></section>
 <section aria-live="polite"><div class="row"><div class="title"><span class="icon" id="chartIcon"></span>Reproduction report</div><span class="pill" id="badge">Ready</span></div><div id="result"></div></section></div>
 <footer>ReplicaAI &nbsp; · &nbsp; Papers are processed locally. Run history stays in this browser.</footer></main>
 <dialog id="modal"><div class="row"><div class="title" id="heading"></div><button aria-label="Close" onclick="$('modal').close()">✕</button></div><hr><div id="body"></div></dialog>
@@ -225,10 +225,11 @@ function empty(msg){$('badge').textContent='Ready';$('result').innerHTML='<p cla
 $('setup').oninput=()=>empty('Run the updated configuration to see its results.')
 function show(title,html){$('heading').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
 function guide(){
-if(demo)return show('Try the reproduction lab','<b>Start with the Iris paper</b><p>The published reference uses one nearest neighbor and leave-one-out evaluation. Change the number of neighbors or switch scaling to see how accuracy moves.</p><b>Explore another setup</b><p>Try Wine, a decision tree or logistic regression. The original target is only a reference for the Iris baseline. Set your own comparison target when exploring.</p><b>Save your results</b><p>Run history stays in this browser. Export a report to keep the confusion matrix and experiment settings. The demo reuses results for identical settings.</p><a href="https://github.com/INFINITY1506/ReplicaAI" target="_blank" rel="noopener">View source on GitHub ↗</a>')
+if(demo)return show('Try the reproduction lab','<b>Bring a paper</b><p>Upload a PDF or paste methods. Review the extracted fields and choose Run reproduction. Use Research tools for benchmarks, validation search, GPU export and discovery.</p><b>Start with the Iris paper</b><p>The published reference uses one nearest neighbor and leave-one-out evaluation. Change the number of neighbors or switch scaling to see how accuracy moves.</p><b>Explore another setup</b><p>Try Wine, a decision tree or logistic regression. The original target is only a reference for the Iris baseline. Set your own comparison target when exploring.</p><b>Save your results</b><p>Run history stays in this browser. Export a report to keep the confusion matrix and experiment settings. The demo reuses results for identical settings.</p><a href="https://github.com/INFINITY1506/ReplicaAI" target="_blank" rel="noopener">View source on GitHub ↗</a>')
 show('How ReplicaAI works','<b>1. Add a paper</b><p>Upload a text PDF up to 12 MB and 60 pages, or paste a methods excerpt. Local AI explains methods and suggests experiments. Quick scan uses pattern matching. The model may miss details or misread tables. For multiple experiments, isolate one baseline and verify every value.</p><hr><b>2. Check the protocol</b><p>Use only the four listed scikit-learn datasets. Digits is 8×8. Folds and holdout are stratified and shuffled. Leave-one-out supports Iris and Wine. KNN uses uniform weights and Euclidean distance. Scaling is fitted inside each training split.</p><hr><b>3. Interpret the gap</b><p>The gap is measured accuracy minus published accuracy in percentage points. A close score alone cannot verify the methodology. The second run changes only feature scaling.</p><hr><button id="sample">Load published example</button>');$('sample').onclick=()=>{$('modal').close();load(example);empty('Run the Iris baseline to compare with Table 2.')}}
 async function api(path,body,json=false){
 let r=await fetch(path,{method:'POST',headers:{'X-Replica':'1',...(json?{'Content-Type':'application/json'}:{})},body})
+if(demo&&r.status===429)throw Error('The shared CPU is busy. Retry in a few seconds.')
 if(r.status===413)throw Error('Upload a smaller paper (12 MB maximum).')
 let data=await r.json().catch(()=>{throw Error("The service is starting up. Try again shortly.")});if(!r.ok)throw Error(data.error);return data
 }
@@ -272,15 +273,16 @@ finally{busy=false;document.querySelectorAll('form input,form select,button').fo
 $('setup').onsubmit=e=>{e.preventDefault();execute()}
 function syncDemo(){
  const loo=$('protocol').querySelectorAll('option')[1]
- loo.disabled=$('model').value!=='KNN'
+ loo.disabled=$('model').value!=='KNN'||!['Iris','Wine'].includes($('dataset').value)
  if(loo.disabled&&$('protocol').value==='Leave one out')$('protocol').value='5 folds'
+ if(!source.sample){$('assumptions').textContent=source.notes;return}
  $('assumptions').textContent=$('dataset').value==='Iris'&&$('model').value==='KNN'&&$('protocol').value==='Leave one out'&&Number($('param').value)===1&&$('scale').value==='Raw'?'Table 2 baseline. Seed unused.':'Exploration · Check the comparison target for this setup.'
 }
 if(demo){
  document.querySelector('nav .active').textContent='Demo'
  document.querySelector('.status').innerHTML='<i class="dot"></i>Public demo'
  document.querySelector('.hero .tag').textContent='INTERACTIVE DEMO'
- document.querySelector('.hero p').textContent='Change a setting, rerun the Iris experiment and compare accuracy with the paper.'
+ document.querySelector('.hero p').textContent='Upload a paper, review the method and test a reported result on a supported dataset.'
  document.querySelector('footer').textContent='ReplicaAI · History stays in this browser. Identical settings reuse cached results.'
  $('setup').addEventListener('input',syncDemo)
  $('model').addEventListener('change',syncDemo)
@@ -290,6 +292,6 @@ if(demo){
  reset.onclick=()=>{load(example);execute()}
  $('doc').closest('.row').append(reset)
 }
-if(runs.length){load(runs[0].p);render(runs[0])}else{load(example);execute()}
+if(runs.length){load(runs[0].p);render(runs[0])}else{load(example);if(demo)empty('Upload a paper or run the published Iris example to compare results.');else execute()}
 </script><!-- private --><script src="/code.js"></script><script src="/gpu.js"></script><script src="/investigate.js"></script><script src="/benchmark.js"></script><script src="/study.js"></script><script src="/autonomy.js"></script><script src="/research.js"></script><script src="/discovery.js"></script><!-- end private --></html>
 

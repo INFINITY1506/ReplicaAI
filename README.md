@@ -1,6 +1,10 @@
 # ReplicaAI · Phase 12
 
-[Try the public demo](https://replicaai-lab-1506.onrender.com/) · Reproduce the Iris baseline, compare classifiers on Iris or Wine, and export reports. The free service can take a minute to wake up.
+[Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+The public reader uses PDF.js in the browser. Pattern matching extracts candidate settings. The optional browser AI summary requires an available on-device model. PDF content stays in the tab. Filenames and run settings can remain in browser history. Only fixed scikit-learn experiments on Iris, Wine, Digits and WDBC can be replayed on this host. Leave-one-out is limited to KNN on Iris and Wine. Keep unsupported methods and datasets marked as unresolved.
+
+Research tools include classifier benchmarking, a three-trial validation search, archived retrieval rankings, a development-only hypothesis comparison and a CUDA notebook export. Running GPU training requires a separate GPU runtime. The complete private desktop workflow is documented below.
 
 See the [deployment guide](DEPLOYMENT.md) for the authenticated production runtime, Railway configuration, storage, verification and recovery procedures. The desktop launcher below remains for local development.
 

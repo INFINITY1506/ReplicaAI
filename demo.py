@@ -1,9 +1,42 @@
-"""Bounded public experiments. No paper, file, job or history access."""
+"""Public reproduction with fixed assets, validated settings and no shared job state."""
+from pathlib import Path
+import subprocess
 import time
 from functools import lru_cache
 from threading import Lock
 
-from flask import jsonify, request
+from flask import abort, jsonify, request, send_file
+import generator
+import investigate
+from threadpoolctl import threadpool_limits
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js', 'train_gpu.py')}
+ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
+ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
+ASSETS['heldout.json'] = ROOT / 'discoveries/e1000000000000000000000000000001/results.json'
+
+
+def optimize(p):
+    import research_worker as worker
+    cfg = {k:p[k] for k in ('dataset', 'model', 'scale', 'seed')}
+    cfg['param'] = p.get('param', 1e-9)
+    with threadpool_limits(limits=1):
+        x, y, train, _ = worker.split(cfg)
+        def score(c):
+            result = worker.cpu_validation(c, x[train], y[train])
+            return dict(config=c, reason=worker.diagnosis(result), **result)
+        baseline = score(cfg)
+        change, why = worker.probe(cfg, baseline)
+        trials = [baseline, score(change)]
+        best = max(trials, key=lambda t: t['score'])
+        params = worker.space(cfg)['param']
+        options = [v for v in params if v not in (cfg['param'], change['param'])]
+        value = min(options, key=lambda v: abs(v - best['config']['param']))
+        trials.append(score(dict(best['config'], param=value)))
+        winner = max(trials, key=lambda t: t['score'])
+        return dict(trials=trials, selected=trials.index(winner), why=why,
+                    baseline=worker.cpu_final(cfg), final=worker.cpu_final(winner['config']))
 
 FIELDS = ('dataset', 'model', 'protocol', 'scale', 'param', 'seed', 'target')
 
@@ -12,13 +45,26 @@ def install(app, experiment, cpu_lock):
     gate = Lock()
     next_run = 0.0
 
+    @app.get('/demo/assets/<name>')
+    def demo_asset(name):
+        if name not in ASSETS or not ASSETS[name].is_file():
+            abort(404)
+        mime = 'text/javascript' if name.endswith(('.js', '.mjs')) else None
+        return send_file(ASSETS[name], mimetype=mime)
+
+    @app.post('/demo/tools/<action>')
+    def demo_tool(action):
+        if action not in ('generate', 'verify', 'investigate', 'optimize'):
+            abort(404)
+        return demo_run(action)
+
     @lru_cache(maxsize=64)
     def compute(dataset, model, protocol, param, seed, scale):
         return experiment(dict(dataset=dataset, model=model, protocol=protocol,
                                param=param, seed=seed, scale=scale, target=0))
 
     @app.post('/demo/run')
-    def demo_run():
+    def demo_run(action='run'):
         nonlocal next_run
         request.max_content_length = 2048
         p = request.get_json(silent=True)
@@ -29,7 +75,7 @@ def install(app, experiment, cpu_lock):
             model, dataset, protocol = p['model'], p['dataset'], p['protocol']
             seed, target = int(str(p['seed'])), float(p['target'])
             param = 1.0 if model == 'Gaussian NB' else float(p['param'])
-            if (dataset not in ('Iris', 'Wine') or
+            if (dataset not in generator.LOADERS or
                     model not in ('KNN', 'Decision tree', 'Gaussian NB', 'Logistic regression') or
                     protocol not in ('Leave one out', '5 folds', '10 folds', '80/20 split') or
                     p['scale'] not in ('Raw', 'Standardized') or
@@ -40,17 +86,28 @@ def install(app, experiment, cpu_lock):
         except (ValueError, OverflowError):
             return jsonify(error='Check the experiment settings.'), 400
         if protocol == 'Leave one out':
-            if model != 'KNN':
-                return jsonify(error='Use KNN or choose a faster evaluation protocol.'), 400
+            if model != 'KNN' or dataset not in ('Iris','Wine'):
+                return jsonify(error='Leave-one-out is available for Iris or Wine with KNN.'), 400
             seed = 42  # LOO and KNN are deterministic.
         with gate:
             now = time.monotonic()
             if now < next_run or not cpu_lock.acquire(False):
                 return jsonify(error='The demo CPU is busy. Try again in a few seconds.'), 429
-            next_run = now + 1
+            next_run = now + (0.4 if action == 'generate' else 1)
         try:
+            if action == 'generate':
+                return jsonify(generator.package(p))
+            if action == 'verify':
+                return jsonify(generator.verify(p, experiment))
+            if action == 'investigate':
+                doc = investigate.cpu_evidence({'config':p}, experiment)
+                return jsonify(investigate.investigate(doc, False))
+            if action == 'optimize':
+                return jsonify(optimize(generator.settings(p)))
             result = compute(dataset, model, protocol, param, seed, p['scale'])
             return jsonify(dict(result, gap=round(result['accuracy'] - target, 8)))
+        except (ValueError, OverflowError, RuntimeError, subprocess.TimeoutExpired):
+            return jsonify(error='This run could not finish. Try a smaller dataset or fewer folds.'), 422
         finally:
             cpu_lock.release()
 

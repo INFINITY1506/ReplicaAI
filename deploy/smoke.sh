@@ -37,9 +37,17 @@ test "$(curl -s -o /dev/null -w '%{http_code}' -H "$host" "$url/workspace")" = 4
 test "$(curl -s -o /dev/null -w '%{http_code}' -H "$host" "$url/discovery/library")" = 401
 demo=$(curl -fsS -H "$host" "$url/")
 grep -q 'data-demo' <<< "$demo"
-if grep -q 'reader.js' <<< "$demo"; then exit 1; fi
+grep -q '/demo/assets/tools.js' <<< "$demo"
+curl -fsS -H "$host" "$url/demo/assets/pdf.worker.mjs" -o /dev/null
 page=$(curl -fsS -H "$host" -u "$auth" "$url/workspace")
 grep -q 'Temporary workspace' <<< "$page"
 curl -fsS -H "$host" -u "$auth" "$url/discovery/library?q=restartcheck" | python -c 'import json,sys; assert json.load(sys.stdin)["count"] == 0'
 curl -fsS -H "$host" -H 'X-Replica: 1' -H 'Content-Type: application/json' -d '{"model":"KNN","param":1,"dataset":"Iris","scale":"Raw","protocol":"Leave one out","seed":42,"target":95.33}' "$url/demo/run" | python -c 'import json,sys; assert json.load(sys.stdin)["correct"] == 144'
 docker stats --no-stream --format 'Temporary workspace {{.MemUsage}}' replica-check
+cfg='{"model":"KNN","param":1,"dataset":"Iris","scale":"Raw","protocol":"Leave one out","seed":42,"target":95.33}'
+for operation in generate verify investigate optimize; do
+  sleep 1
+  curl --max-time 130 -fsS -H "$host" -H 'X-Replica: 1' -H 'Content-Type: application/json' -d "$cfg" "$url/demo/tools/$operation" |
+    python -c 'import json,sys; r=json.load(sys.stdin); assert {"generate":"archive","verify":"passed","investigate":"agents","optimize":"trials"}[sys.argv[1]] in r and r.get("passed", True); print(sys.argv[1],"OK")' "$operation"
+done
+docker stats --no-stream --format 'After verification and search {{.MemUsage}}' replica-check

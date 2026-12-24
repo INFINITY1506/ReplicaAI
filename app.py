@@ -73,7 +73,10 @@ def home():
         with app.open_resource('index.html') as page:
             html = page.read().decode('utf8')
         html = re.sub(r'<!-- private -->.*?<!-- end private -->', '', html, flags=re.S)
-        return html.replace('<html lang="en">', '<html lang="en" data-demo>', 1)
+        html = html.replace('<html lang="en">', '<html lang="en" data-demo>', 1)
+        return html.replace('</html>', '<script src="/demo/assets/tools.js"></script>'
+                            '<script src="/demo/assets/code.js"></script>'
+                            '<script src="/demo/assets/investigate.js"></script></html>')
     return workspace()
 
 @app.get('/workspace')
