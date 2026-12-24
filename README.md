@@ -1,4 +1,6 @@
-# ReplicaAI · Phase 11
+# ReplicaAI · Phase 12
+
+See the [deployment guide](DEPLOYMENT.md) for the authenticated production runtime, Railway configuration, storage, verification and recovery procedures. The desktop launcher below remains for local development.
 
 ## Research validation · v0.11.0
 
