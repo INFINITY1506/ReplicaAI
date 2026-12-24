@@ -69,6 +69,15 @@ def local():
 
 @app.get('/')
 def home():
+    if app.config.get('PUBLIC_DEMO'):
+        with app.open_resource('index.html') as page:
+            html = page.read().decode('utf8')
+        html = re.sub(r'<!-- private -->.*?<!-- end private -->', '', html, flags=re.S)
+        return html.replace('<html lang="en">', '<html lang="en" data-demo>', 1)
+    return workspace()
+
+@app.get('/workspace')
+def workspace():
     if app.config.get('TEMPORARY_STORAGE'):
         notice = (
             '<div role="status" style="background:#fff3cf;color:#553e09;padding:10px 20px;text-align:center">'

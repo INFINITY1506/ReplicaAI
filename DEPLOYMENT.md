@@ -1,5 +1,9 @@
 # ReplicaAI deployment guide
 
+## Optional public demo
+
+Set REPLICA_PUBLIC_DEMO=1 to serve the reproduction lab at / without sign-in. Keep REPLICA_PASSWORD configured for /workspace and all private APIs. Public POST /demo/run accepts only small configurations for Iris and Wine. A shared CPU lock, one-second admission interval and bounded cache limit repeated work on a single instance. The public page keeps a separate browser history. Set the flag to 0 and restart to restore private access to the root page. Render Free uses REPLICA_EPHEMERAL=1 and discards server changes on sleep or restart.
+
 ## Runtime and trust boundary
 
 The production process serves **one trusted researcher**. Everyone with the credential can view and modify the same notes and run history. Keep the repository private. Separate untrusted users require separate deployments or a future authorization layer. Use TLS at the hosting edge. Keep the development server on loopback.

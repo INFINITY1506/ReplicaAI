@@ -1,5 +1,7 @@
 # ReplicaAI · Phase 12
 
+[Try the public demo](https://replicaai-lab-1506.onrender.com/) · Reproduce the Iris baseline, compare classifiers on Iris or Wine, and export reports. The free service can take a minute to wake up.
+
 See the [deployment guide](DEPLOYMENT.md) for the authenticated production runtime, Railway configuration, storage, verification and recovery procedures. The desktop launcher below remains for local development.
 
 ## Research validation · v0.11.0

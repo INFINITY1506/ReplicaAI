@@ -10,7 +10,7 @@ from flask import Response, abort, request
 ROOT = Path(__file__).resolve().parent
 
 
-def protect(app, password, hosts):
+def protect(app, password, hosts, public_demo=False):
     if not password.isascii() or len(password.strip()) < 32:
         raise ValueError('Set REPLICA_PASSWORD to at least 32 random ASCII characters')
     allowed = {s.strip().lower() for s in hosts.split(',')}
@@ -29,12 +29,13 @@ def protect(app, password, hosts):
             return 'ok', 200
         if request.host.lower().split(':')[0] not in allowed:
             abort(403)
+        public = public_demo and request.endpoint in ('home', 'demo_run')
         auth = request.authorization
-        if not (auth and auth.type == 'basic' and auth.username == 'researcher'
+        if not public and not (auth and auth.type == 'basic' and auth.username == 'researcher'
                 and hmac.compare_digest((auth.password or '').encode(), password.encode())):
             return Response('Sign in required', 401,
                             {'WWW-Authenticate': 'Basic realm="ReplicaAI"'})
-        if request.headers.get('Sec-Fetch-Site') == 'cross-site':
+        if request.endpoint != 'home' and request.headers.get('Sec-Fetch-Site') == 'cross-site':
             abort(403)
         if request.method not in ('GET', 'HEAD', 'OPTIONS'):
             if request.headers.get('X-Replica') != '1':
@@ -67,7 +68,13 @@ def main():
     hosts = (os.getenv('REPLICA_HOSTS') or os.getenv('RENDER_EXTERNAL_HOSTNAME')
              or os.getenv('RAILWAY_PUBLIC_DOMAIN') or 'localhost,127.0.0.1')
     password = os.environ.pop('REPLICA_PASSWORD', '')
-    protect(app, password, hosts)
+    public_demo = os.getenv('REPLICA_PUBLIC_DEMO') == '1'
+    if public_demo:
+        from app import experiment, lock
+        from demo import install
+        install(app, experiment, lock)
+        app.config['PUBLIC_DEMO'] = True
+    protect(app, password, hosts, public_demo)
     app.config['TEMPORARY_STORAGE'] = os.getenv('REPLICA_EPHEMERAL') == '1'
     research.recover()
     serve(app, host='0.0.0.0' if os.getenv('REPLICA_CONTAINER') == '1' else '127.0.0.1',

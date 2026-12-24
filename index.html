@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReplicaAI · Reproduction lab</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel=icon href=data:,><title>ReplicaAI · Reproduction lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#182138;font:14px/1.5 "Segoe UI",Arial,sans-serif}header{background:white;border-bottom:1px solid #e3e6ef}nav,main{max-width:1180px;margin:auto;padding:0 32px}nav,.row,.logo,.status,button,.title{display:flex;align-items:center;gap:10px}nav{height:72px;gap:29px}.logo{font-size:22px;letter-spacing:-1px;font-weight:750;margin-right:24px}.logo b,a,.accent{color:#5a4ae5}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;justify-content:center;font-weight:600;border:1px solid #d9deeb;background:white;padding:10px 16px;border-radius:9px}button:hover{background:#f2f1ff;border-color:#a69bf9}button:disabled{opacity:.6;cursor:wait}nav button,.link{border:none;background:none;color:#606c82;padding:0;font-size:14px}nav button{height:100%;border-radius:0;border-bottom:3px solid transparent;padding:3px 2px 0}nav button.active{color:#5443dc;border-bottom-color:#6354ea}.status{margin-left:auto;color:#526075;font-size:13px}.dot{background:#16ad85;border-radius:100%;width:8px;height:8px;box-shadow:0 0 0 4px #ecfaf5}
 .hero{position:relative;overflow:hidden;background:linear-gradient(108deg,#eeefff,#ede9ff 65%,#dcdafe);padding:28px 32px;margin:28px 0 24px;border-radius:18px}canvas{position:absolute;right:0;top:0;height:100%;width:56%}.hero>*:not(canvas){position:relative}h1{letter-spacing:-1.45px;font-size:34px;line-height:1.2;margin:6px 0 8px}p{margin:0;color:#606c82}.tag{font-size:11px;letter-spacing:1.6px;font-weight:750;color:#5946cc}.grid{display:grid;grid-template-columns: .93fr 1.07fr;gap:24px;align-items:start}section,dialog{background:white;border:1px solid #e0e4ef;box-shadow:0 3px 8px #25265805;border-radius:16px;padding:24px;min-width:0}.row{justify-content:space-between;flex-wrap:wrap}.title{font-size:18px;font-weight:650;letter-spacing:-.45px}.icon{height:34px;width:34px;border-radius:10px;display:grid;place-items:center;background:#eeedff;color:#594ce3}svg{flex-shrink:0}.source{margin:20px 0 16px;padding:15px;border:1px solid #e1e4ed;border-radius:11px;background:#fafbfe;line-height:1.45;overflow-wrap:anywhere}.source p,small,.hint{font-size:13px;color:#66738a}.source p{margin-top:6px}.source a{text-decoration:none}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}label{font-size:13px;font-weight:600;color:#46526b}input,select,textarea{border:1px solid #d9deea;border-radius:8px;background:white;width:100%;padding:9px;font-weight:400;margin-top:5px;color:#1e2940;font-size:14px}input,select{height:41px}.primary{background:#5949e5;color:white;border:none;padding:13px 20px}.primary:hover{background:#493acd}#go{width:100%;margin-top:20px}.pill{background:#e6f8f1;color:#08795b;padding:5px 10px;font-size:12px;font-weight:600;border-radius:18px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;margin:24px 0;gap:12px}.metrics div+div{border-left:1px solid #e4e7ee;padding-left:18px}.metrics strong{display:block;font-size:29px;letter-spacing:-1.1px;font-weight:650}.metrics span{font-size:16px;letter-spacing:0}
@@ -176,10 +176,10 @@ dialog:has(#lab){width:min(1010px,96vw);max-height:94vh}
 </style>
 <header><nav><div class="logo"><svg width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#5c4be6" stroke-width="3.8" stroke-linejoin="round"><path d="M18 3 33 11 18 19 3 11Z" fill="#e4deff"/><path d="m3 19 15 8 15-8M3 27l15 8 15-8"/></svg><span>Replica<b>AI</b></span></div><button class="active" onclick="window.scrollTo(0,0)">Workspace</button><button onclick="historyView()">Run history</button><button onclick="guide()">Guide</button><div class="status"><i class="dot"></i>Local CPU</div></nav></header>
 <main><div class="hero"><canvas id="wave"></canvas><div class="tag">REPRODUCTION LAB</div><h1>Reproduce an experiment</h1><p>Read papers with local AI, review the method and reproduce results.</p></div>
-<div class="grid"><section><div class="row"><div class="title"><span class="icon" id="doc"></span>Experiment setup</div><button class="link" onclick="importPaper()">+ New paper</button></div>
+<div class="grid"><section><div class="row"><div class="title"><span class="icon" id="doc"></span>Experiment setup</div><!-- private --><button class="link" onclick="importPaper()">+ New paper</button><!-- end private --></div>
 <div class="source"><strong id="paperTitle"></strong><p id="citation"></p></div>
 <form id="setup"><div class="fields">
-<label>Dataset<select id="dataset" required><option value="">Choose dataset</option><option>Iris</option><option>Wine</option><option>Breast cancer (WDBC)</option><option>Digits</option></select></label>
+<label>Dataset<select id="dataset" required><option value="">Choose dataset</option><option>Iris</option><option>Wine</option><!-- private --><option>Breast cancer (WDBC)</option><option>Digits</option><!-- end private --></select></label>
 <label>Classifier<select id="model" required><option value="">Choose classifier</option><option>KNN</option><option>Logistic regression</option><option>Decision tree</option><option>Gaussian NB</option></select></label>
 <label>Evaluation<select id="protocol" required><option value="">Choose protocol</option><option>Leave one out</option><option>5 folds</option><option>10 folds</option><option>80/20 split</option></select></label>
 <label>Feature scaling<select id="scale" required><option value="">Choose scaling</option><option>Raw</option><option>Standardized</option></select></label>
@@ -187,11 +187,13 @@ dialog:has(#lab){width:min(1010px,96vw);max-height:94vh}
 <label>Random seed<input id="seed" type="number" min="0" max="4294967295" required></label>
 <label>Published accuracy (%)<input id="target" type="number" step="any" min="0" max="100" required></label>
 <div class="hint" id="assumptions" style="align-self:center"></div></div>
-<div id="notice" role="alert"></div><button class="primary" id="go">▷ &nbsp; Run reproduction</button><button type="button" id="generate" onclick="generateProject()">&lt;/&gt; &nbsp; Generate Python project</button></form></section>
+<div id="notice" role="alert"></div><button class="primary" id="go">▷ &nbsp; Run reproduction</button><!-- private --><button type="button" id="generate" onclick="generateProject()">&lt;/&gt; &nbsp; Generate Python project</button><!-- end private --></form></section>
 <section aria-live="polite"><div class="row"><div class="title"><span class="icon" id="chartIcon"></span>Reproduction report</div><span class="pill" id="badge">Ready</span></div><div id="result"></div></section></div>
 <footer>ReplicaAI &nbsp; · &nbsp; Papers are processed locally. Run history stays in this browser.</footer></main>
 <dialog id="modal"><div class="row"><div class="title" id="heading"></div><button aria-label="Close" onclick="$('modal').close()">✕</button></div><hr><div id="body"></div></dialog>
 <script>
+const demo=document.documentElement.hasAttribute('data-demo')
+const historyKey=demo?'publicReplicaRuns':'replicaRuns'
 const $=id=>document.getElementById(id),keys=['dataset','model','protocol','scale','param','seed','target']
 const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 $('doc').innerHTML=icon('M14 2H5v20h14V7l-5-5v5h5M9 12h6M9 16h5')
@@ -203,7 +205,7 @@ let x=i/129,z=j/43,y=.56+.26*Math.sin(x*8-z*2)+.16*Math.cos(x*11+z*3)+.54*(z-.5)
 g.fillStyle='rgba('+(60+80*z)+',65,222,'+x*.72+')';g.beginPath();g.arc(x*w,h*y,1.2+x*1.45,0,7);g.fill()}
 }wave();window.onresize=wave
 const example={title:'Belief function combination: comparative study within the classifier fusion framework',sample:true,dataset:'Iris',model:'KNN',protocol:'Leave one out',scale:'Raw',param:1,seed:42,target:95.33,notes:'Table 2 baseline. Raw features assumed. Seed unused.'}
-let source,current,busy=false,runs=JSON.parse(localStorage.getItem('replicaRuns')||'[]')
+let source,current,busy=false,runs=JSON.parse(localStorage.getItem(historyKey)||'[]')
 function parameter(reset){
 let m=$('model').value,el=$('param')
 $('paramName').textContent=({'KNN':'Neighbors (k)','Decision tree':'Max depth','Logistic regression':'Regularization (C)'})[m]||'Parameter'
@@ -217,18 +219,20 @@ if(p.ai){latest=p.ai;reopen.hidden=false}
 $('paperTitle').textContent=p.title
 $('citation').innerHTML=p.sample?'Trabelsi et al. &nbsp; · &nbsp; <a href="https://www.lgi2a.univ-artois.fr/~lefevre/AISI%272015.pdf#page=7" target="_blank" rel="noopener">Table 2 ↗</a>':'Imported paper · Review all fields'
 for(let k of keys)$(k).value=p[k]??''
-$('assumptions').textContent=p.notes;parameter(false);$('notice').textContent=''
+$('assumptions').textContent=p.notes;parameter(false);if(demo)syncDemo();$('notice').textContent=''
 }
 function empty(msg){$('badge').textContent='Ready';$('result').innerHTML='<p class="source">'+msg+'</p>';current=null}
 $('setup').oninput=()=>empty('Run the updated configuration to see its results.')
 function show(title,html){$('heading').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
-function guide(){show('How ReplicaAI works','<b>1. Add a paper</b><p>Upload a text PDF up to 12 MB and 60 pages, or paste a methods excerpt. Local AI explains methods and suggests experiments. Quick scan uses pattern matching. The model may miss details or misread tables. For multiple experiments, isolate one baseline and verify every value.</p><hr><b>2. Check the protocol</b><p>Use only the four listed scikit-learn datasets. Digits is 8×8. Folds and holdout are stratified and shuffled. Leave-one-out supports Iris and Wine. KNN uses uniform weights and Euclidean distance. Scaling is fitted inside each training split.</p><hr><b>3. Interpret the gap</b><p>The gap is measured accuracy minus published accuracy in percentage points. A close score alone cannot verify the methodology. The second run changes only feature scaling.</p><hr><button id="sample">Load published example</button>');$('sample').onclick=()=>{$('modal').close();load(example);empty('Run the Iris baseline to compare with Table 2.')}}
+function guide(){
+if(demo)return show('Try the reproduction lab','<b>Start with the Iris paper</b><p>The published reference uses one nearest neighbor and leave-one-out evaluation. Change the number of neighbors or switch scaling to see how accuracy moves.</p><b>Explore another setup</b><p>Try Wine, a decision tree or logistic regression. The original target is only a reference for the Iris baseline. Set your own comparison target when exploring.</p><b>Save your results</b><p>Run history stays in this browser. Export a report to keep the confusion matrix and experiment settings. The demo reuses results for identical settings.</p><a href="https://github.com/INFINITY1506/ReplicaAI" target="_blank" rel="noopener">View source on GitHub ↗</a>')
+show('How ReplicaAI works','<b>1. Add a paper</b><p>Upload a text PDF up to 12 MB and 60 pages, or paste a methods excerpt. Local AI explains methods and suggests experiments. Quick scan uses pattern matching. The model may miss details or misread tables. For multiple experiments, isolate one baseline and verify every value.</p><hr><b>2. Check the protocol</b><p>Use only the four listed scikit-learn datasets. Digits is 8×8. Folds and holdout are stratified and shuffled. Leave-one-out supports Iris and Wine. KNN uses uniform weights and Euclidean distance. Scaling is fitted inside each training split.</p><hr><b>3. Interpret the gap</b><p>The gap is measured accuracy minus published accuracy in percentage points. A close score alone cannot verify the methodology. The second run changes only feature scaling.</p><hr><button id="sample">Load published example</button>');$('sample').onclick=()=>{$('modal').close();load(example);empty('Run the Iris baseline to compare with Table 2.')}}
 async function api(path,body,json=false){
 let r=await fetch(path,{method:'POST',headers:{'X-Replica':'1',...(json?{'Content-Type':'application/json'}:{})},body})
 if(r.status===413)throw Error('Upload a smaller paper (12 MB maximum).')
-let data=await r.json();if(!r.ok)throw Error(data.error);return data
+let data=await r.json().catch(()=>{throw Error("The service is starting up. Try again shortly.")});if(!r.ok)throw Error(data.error);return data
 }
-</script><script src="/reader.js"></script>
+</script><!-- private --><script src="/reader.js"></script><!-- end private -->
 <script>
 const pct=n=>Number(n).toFixed(2)+'%',signed=n=>(n>0?'+':'')+n.toFixed(2)
 function render(run){
@@ -250,21 +254,42 @@ show('Run history','<p>Last 20 runs on this browser. Select one to restore it.</
 for(let run of runs){
 let b=document.createElement('button');b.className='item';b.textContent=run.p.dataset+' · '+run.p.model+' · '+pct(run.r.accuracy)+' — '+new Date(run.date).toLocaleString()
 b.onclick=()=>{load(run.p);render(run);$('modal').close()};$('body').append(b)}
-if(runs.length){let b=document.createElement('button');b.className='link';b.style.marginTop='20px';b.textContent='Clear history';b.onclick=()=>{if(confirm('Clear saved runs in this browser?')){runs=[];localStorage.removeItem('replicaRuns');$('modal').close()}};$('body').append(b)}
+if(runs.length){let b=document.createElement('button');b.className='link';b.style.marginTop='20px';b.textContent='Clear history';b.onclick=()=>{if(confirm('Clear saved runs in this browser?')){runs=[];localStorage.removeItem(historyKey);$('modal').close()}};$('body').append(b)}
 }
 async function execute(){
 if(busy)return
 let p={...source,...Object.fromEntries(keys.map(k=>[k,$(k).value]))}
-busy=true;$('notice').textContent='';empty('Training on local CPU and testing the alternative scaling method…');$('badge').textContent='Running'
+busy=true;$('notice').textContent='';empty('Running on the CPU and testing the alternative scaling method…');$('badge').textContent='Running'
 document.querySelectorAll('form input,form select,button').forEach(x=>x.disabled=true)
 try{
-let r=await api('/run',JSON.stringify(p),true),run={p,r,date:new Date().toISOString()}
+const payload=demo?Object.fromEntries(keys.map(k=>[k,p[k]])):p
+let r=await api(demo?'/demo/run':'/run',JSON.stringify(payload),true),run={p,r,date:new Date().toISOString()}
 render(run);runs=[run,...runs].slice(0,20)
-try{localStorage.setItem('replicaRuns',JSON.stringify(runs))}catch{$('notice').textContent='Browser history could not be saved.'}
+try{localStorage.setItem(historyKey,JSON.stringify(runs))}catch{$('notice').textContent='Browser history could not be saved.'}
 }catch(e){$('notice').textContent=e.message;empty('Check the configuration and retry.')}
-finally{busy=false;document.querySelectorAll('form input,form select,button').forEach(x=>x.disabled=false);parameter(false)}
+finally{busy=false;document.querySelectorAll('form input,form select,button').forEach(x=>x.disabled=false);parameter(false);if(demo)syncDemo()}
 }
 $('setup').onsubmit=e=>{e.preventDefault();execute()}
+function syncDemo(){
+ const loo=$('protocol').querySelectorAll('option')[1]
+ loo.disabled=$('model').value!=='KNN'
+ if(loo.disabled&&$('protocol').value==='Leave one out')$('protocol').value='5 folds'
+ $('assumptions').textContent=$('dataset').value==='Iris'&&$('model').value==='KNN'&&$('protocol').value==='Leave one out'&&Number($('param').value)===1&&$('scale').value==='Raw'?'Table 2 baseline. Seed unused.':'Exploration · Check the comparison target for this setup.'
+}
+if(demo){
+ document.querySelector('nav .active').textContent='Demo'
+ document.querySelector('.status').innerHTML='<i class="dot"></i>Public demo'
+ document.querySelector('.hero .tag').textContent='INTERACTIVE DEMO'
+ document.querySelector('.hero p').textContent='Change a setting, rerun the Iris experiment and compare accuracy with the paper.'
+ document.querySelector('footer').textContent='ReplicaAI · History stays in this browser. Identical settings reuse cached results.'
+ $('setup').addEventListener('input',syncDemo)
+ $('model').addEventListener('change',syncDemo)
+ const reset=document.createElement('button')
+ reset.className='link'
+ reset.textContent='Reset example'
+ reset.onclick=()=>{load(example);execute()}
+ $('doc').closest('.row').append(reset)
+}
 if(runs.length){load(runs[0].p);render(runs[0])}else{load(example);execute()}
-</script><script src="/code.js"></script><script src="/gpu.js"></script><script src="/investigate.js"></script><script src="/benchmark.js"></script><script src="/study.js"></script><script src="/autonomy.js"></script><script src="/research.js"></script><script src="/discovery.js"></script></html>
+</script><!-- private --><script src="/code.js"></script><script src="/gpu.js"></script><script src="/investigate.js"></script><script src="/benchmark.js"></script><script src="/study.js"></script><script src="/autonomy.js"></script><script src="/research.js"></script><script src="/discovery.js"></script><!-- end private --></html>
 
