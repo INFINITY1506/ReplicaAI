@@ -228,7 +228,12 @@ function guide(){
 if(demo)return show('Try the reproduction lab','<b>Bring a paper</b><p>Upload a PDF or paste methods. Review the extracted fields and choose Run reproduction. Use Research tools for benchmarks, validation search, GPU export and discovery.</p><b>Start with the Iris paper</b><p>The published reference uses one nearest neighbor and leave-one-out evaluation. Change the number of neighbors or switch scaling to see how accuracy moves.</p><b>Explore another setup</b><p>Try Wine, a decision tree or logistic regression. The original target is only a reference for the Iris baseline. Set your own comparison target when exploring.</p><b>Save your results</b><p>Run history stays in this browser. Export a report to keep the confusion matrix and experiment settings. The demo reuses results for identical settings.</p><a href="https://github.com/INFINITY1506/ReplicaAI" target="_blank" rel="noopener">View source on GitHub ↗</a>')
 show('How ReplicaAI works','<b>1. Add a paper</b><p>Upload a text PDF up to 12 MB and 60 pages, or paste a methods excerpt. Local AI explains methods and suggests experiments. Quick scan uses pattern matching. The model may miss details or misread tables. For multiple experiments, isolate one baseline and verify every value.</p><hr><b>2. Check the protocol</b><p>Use only the four listed scikit-learn datasets. Digits is 8×8. Folds and holdout are stratified and shuffled. Leave-one-out supports Iris and Wine. KNN uses uniform weights and Euclidean distance. Scaling is fitted inside each training split.</p><hr><b>3. Interpret the gap</b><p>The gap is measured accuracy minus published accuracy in percentage points. A close score alone cannot verify the methodology. The second run changes only feature scaling.</p><hr><button id="sample">Load published example</button>');$('sample').onclick=()=>{$('modal').close();load(example);empty('Run the Iris baseline to compare with Table 2.')}}
 async function api(path,body,json=false){
-let r=await fetch(path,{method:'POST',headers:{'X-Replica':'1',...(json?{'Content-Type':'application/json'}:{})},body})
+const submit=()=>fetch(path,{method:'POST',headers:{'X-Replica':'1',...(json?{'Content-Type':'application/json'}:{})},body})
+let r=await submit()
+if(demo)for(const delay of [1150,2100,3400]){
+  if(r.status!==429)break
+  await new Promise(resolve=>setTimeout(resolve,delay));r=await submit()
+}
 if(demo&&r.status===429)throw Error('The shared CPU is busy. Retry in a few seconds.')
 if(r.status===413)throw Error('Upload a smaller paper (12 MB maximum).')
 let data=await r.json().catch(()=>{throw Error("The service is starting up. Try again shortly.")});if(!r.ok)throw Error(data.error);return data
