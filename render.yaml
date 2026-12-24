@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: replicaai-lab-1506
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    healthCheckPath: /readyz
+    envVars:
+      - key: REPLICA_EPHEMERAL
+        value: "1"
+      - key: REPLICA_PASSWORD
+        generateValue: true
+

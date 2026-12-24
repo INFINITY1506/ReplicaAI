@@ -68,6 +68,7 @@ def main():
              or os.getenv('RAILWAY_PUBLIC_DOMAIN') or 'localhost,127.0.0.1')
     password = os.environ.pop('REPLICA_PASSWORD', '')
     protect(app, password, hosts)
+    app.config['TEMPORARY_STORAGE'] = os.getenv('REPLICA_EPHEMERAL') == '1'
     research.recover()
     serve(app, host='0.0.0.0' if os.getenv('REPLICA_CONTAINER') == '1' else '127.0.0.1',
           port=int(os.getenv('PORT', '8080')), threads=6, connection_limit=64,

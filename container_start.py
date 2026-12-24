@@ -5,7 +5,9 @@ from pathlib import Path
 
 state = Path('/data')
 uid = 10001
-if not any(line.split()[4] == '/data' for line in Path('/proc/self/mountinfo').read_text().splitlines()):
+if os.getenv('REPLICA_EPHEMERAL') == '1':
+    state.mkdir(exist_ok=True)
+elif not any(line.split()[4] == '/data' for line in Path('/proc/self/mountinfo').read_text().splitlines()):
     raise SystemExit('Mount a persistent volume at /data')
 os.umask(0o077)
 os.chown(state, uid, uid)

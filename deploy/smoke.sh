@@ -25,3 +25,17 @@ docker rm -f replica-check
 start
 curl -fsS -u "$auth" "$url/discovery/library?q=restartcheck" | grep -q retained
 docker exec replica-check python audit_release.py
+
+# Render Free starts with a fresh filesystem and its own hostname and port.
+docker rm -f replica-check
+docker run -d --memory=480m --memory-swap=480m --cpus=0.1 --name replica-check \
+  -p 127.0.0.1:18080:10000 -e PORT=10000 -e REPLICA_EPHEMERAL=1 \
+  -e RENDER_EXTERNAL_HOSTNAME=lab.example.org -e REPLICA_PASSWORD replicaai:test
+curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "$url/readyz" || { docker logs replica-check; exit 1; }
+host='Host: lab.example.org'
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "$host" "$url/")" = 401
+page=$(curl -fsS -H "$host" -u "$auth" "$url/")
+grep -q 'Temporary workspace' <<< "$page"
+curl -fsS -H "$host" -u "$auth" "$url/discovery/library?q=restartcheck" | python -c 'import json,sys; assert json.load(sys.stdin)["count"] == 0'
+curl -fsS -H "$host" -u "$auth" -H 'X-Replica: 1' -H 'Content-Type: application/json' -d '{"model":"KNN","param":1,"dataset":"Iris","scale":"Raw","protocol":"Leave one out","seed":42,"target":95.33}' "$url/run" | python -c 'import json,sys; assert json.load(sys.stdin)["correct"] == 144'
+docker stats --no-stream --format 'Temporary workspace {{.MemUsage}}' replica-check

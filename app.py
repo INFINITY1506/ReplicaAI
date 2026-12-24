@@ -68,7 +68,16 @@ def local():
     if request.method=='POST' and request.headers.get('X-Replica')!='1': abort(403)
 
 @app.get('/')
-def home(): return send_file('index.html')
+def home():
+    if app.config.get('TEMPORARY_STORAGE'):
+        notice = (
+            '<div role="status" style="background:#fff3cf;color:#553e09;padding:10px 20px;text-align:center">'
+            '<strong>Temporary workspace.</strong> Download results and copy notes before leaving. '
+            'Server data resets on restart or after 15 minutes of inactivity.</div>'
+        )
+        with app.open_resource('index.html') as page:
+            return page.read().decode('utf8').replace('<header>', notice + '<header>', 1)
+    return send_file('index.html')
 
 @app.get('/model')
 def model_status():
