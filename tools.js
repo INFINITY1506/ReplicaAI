@@ -45,6 +45,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Custom data lab','Run classification, regression and clustering with a dataset from the paper.',()=>lab13.open()],
     ['Paper analysis','Upload a PDF or paste text, find evidence and extract experiment settings.',paperInput],
     ['Search evidence','Find passages in the current paper and use one to configure a run.',()=>paper?reviewPaper():paperInput()],
     ['Generate Python project','Download a reproducible script and verify its predictions against the runner.',()=>{modal.close();generateProject()}],
@@ -103,6 +104,7 @@ function paperInput(){
       if(all.length>500000)throw Error('Paste a shorter excerpt of the methods and results.')
       if(!root.isConnected)return
       const chunks=pages.flatMap((p,i)=>(p.replace(/-\n/g,'').replace(/\s+/g,' ').match(/.{1,540}(?:\s|$)|\S+/g)||[]).map(t=>({page:i+1,text:t.trim()})))
+      lab13.reset()
       paper={name:pasted?'Pasted paper':f.name,pages:pages.length,all,chunks}
       reviewBtn.hidden=false
       reviewPaper()
@@ -150,7 +152,12 @@ function reviewPaper(section=null,proposal=null){
   if(!Object.keys(f).length)addEl(fields,'strong','No supported settings detected.')
   if(missing.length)addEl(root,'p','Review missing values in setup · '+missing.join(', '))
   for(const w of warnings)addEl(root,'p',w,'error')
-  addEl(root,'p','Only the four bundled scikit-learn datasets and classifiers can run here. For other papers, use the evidence and analysis export. A substitute dataset cannot verify the original result.')
+  const study=inferStudy(section?section.text:doc.all)
+  const custom=addEl(root,'div','','note')
+  addEl(custom,'strong','Use the paper’s dataset')
+  addEl(custom,'p',[...study.tasks,...study.models,study.split,...study.metrics].filter(Boolean).join(' · ')||'Review the method and supply data to configure an experiment.')
+  action(toolbar(custom),'Open data lab',()=>lab13.fromPaper(doc,section),'primary')
+  addEl(root,'p','For the included datasets, use the quick setup below. A substitute dataset or method is an exploratory run.')
   function apply(run){
     const config={title:doc.name,sample:false,...f,notes:'Paper settings · Review extracted values. '+(missing.length?'Check '+missing.join(', ')+'. Raw scaling, seed 42 and the model parameter may be defaults.':'Check against the paper before interpreting the gap.')}
     config.scale??='Raw';config.seed??=42
@@ -231,7 +238,7 @@ function reviewPaper(section=null,proposal=null){
       finally{session?.destroy();ask.disabled=false}
     })
   }).catch(()=>{})
-  action(toolbar(root),'Forget paper',()=>{paper=null;reviewBtn.hidden=true;modal.close()})
+  action(toolbar(root),'Forget paper',()=>{lab13.reset();paper=null;reviewBtn.hidden=true;modal.close()})
 }
 
 function configDemo(){

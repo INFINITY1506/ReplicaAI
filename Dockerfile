@@ -6,6 +6,8 @@ COPY requirements-validation.txt requirements-production.txt ./
 RUN pip install --no-cache-dir -r requirements-production.txt && pip check
 COPY pdf_assets.py ./
 RUN python pdf_assets.py
+COPY runtime_assets.py ./
+RUN python runtime_assets.py
 COPY *.py *.js index.html ./
 COPY semantic_run /srv/semantic_run/
 COPY studies /seed/studies/

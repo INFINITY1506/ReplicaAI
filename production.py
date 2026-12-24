@@ -57,6 +57,9 @@ def protect(app, password, hosts, public_demo=False):
             'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
             'X-Robots-Tag': 'noindex, nofollow',
         })
+        if request.endpoint == 'demo_asset' and response.status_code == 200 and (
+                request.path.endswith(('.whl', '.zip', '.wasm', '/pyodide.js', '/pyodide.asm.js', '/pyodide-lock.json'))):
+            response.headers['Cache-Control'] = 'public, max-age=86400'
         return response
 
     return app

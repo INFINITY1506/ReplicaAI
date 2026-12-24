@@ -2,7 +2,7 @@
 
 ## Optional public demo
 
-Set REPLICA_PUBLIC_DEMO=1 to serve the reproduction lab at / without sign-in. Keep REPLICA_PASSWORD configured for /workspace and all private APIs. Run `python pdf_assets.py` for a non-Docker installation. Docker fetches the digest-pinned PDF.js modules and license at build time.
+Set REPLICA_PUBLIC_DEMO=1 to serve the reproduction lab at / without sign-in. Keep REPLICA_PASSWORD configured for /workspace and all private APIs. For non-Docker installations run `python pdf_assets.py` and `python runtime_assets.py` before starting the server. Docker fetches digest-pinned PDF.js and Pyodide 0.28.3 assets at build time. The data lab loads about 37 MB from the same origin on first use. Allow for outbound bandwidth and use a modern browser supporting workers and WebAssembly. The worker executes only the shipped replay module. It receives local data and validated model settings. No custom dataset endpoint is required.
 
 Public runs and tools accept only a small fixed settings object. The browser reads uploaded files locally. Verification regenerates an allowlisted sklearn program from validated fields. CPU work is serialized with a shared lock and admission interval. The public page keeps a separate browser history. Set the flag to 0 and restart to restore private access to the root page. Render Free uses REPLICA_EPHEMERAL=1 and discards server changes on sleep or restart. Archived rankings and the trainer are public repository files. Browser notes and uploaded text are never added to these files.
 

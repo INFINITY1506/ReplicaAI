@@ -76,7 +76,8 @@ def home():
         html = html.replace('<html lang="en">', '<html lang="en" data-demo>', 1)
         return html.replace('</html>', '<script src="/demo/assets/tools.js"></script>'
                             '<script src="/demo/assets/code.js"></script>'
-                            '<script src="/demo/assets/investigate.js"></script></html>')
+                            '<script src="/demo/assets/investigate.js"></script>'
+                            '<script src="/demo/assets/lab.js"></script></html>')
     return workspace()
 
 @app.get('/workspace')

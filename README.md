@@ -1,8 +1,25 @@
-# ReplicaAI · Phase 12
+# ReplicaAI · Phase 13
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
 
-The public reader uses PDF.js in the browser. Pattern matching extracts candidate settings. The optional browser AI summary requires an available on-device model. PDF content stays in the tab. Filenames and run settings can remain in browser history. Only fixed scikit-learn experiments on Iris, Wine, Digits and WDBC can be replayed on this host. Leave-one-out is limited to KNN on Iris and Wine. Keep unsupported methods and datasets marked as unresolved.
+## Reproduce a paper using its own data
+
+1. Choose **Upload paper**, add a text PDF or paste one experiment's methods, then select **Analyze paper → Open data lab**. You can also start with **Use your dataset → Try regression example**.
+2. Review the evidence and original artifact links. Supply a UTF-8 CSV, TSV, semicolon-delimited table, JSON record array or JSONL file with 4–50,000 rows, up to 200 columns, 1.5 million cells and 12 MB. The lab cannot recover unavailable data or establish its provenance.
+3. Optionally check **Run automatically** before choosing the file. For a single recognized supervised experiment, specify the target, numeric scaling, seed, model, metric and split in the paper passage. For example, “Linear regression with raw features. Target column: yield. Chronological 80/20 split. Seed 42. RMSE was 0.” Check assumptions even after an automatic run. Pattern matching can miss negation, baselines, preprocessing and unstated settings. Defaults include inferred features and library estimator defaults.
+4. Review ambiguous mappings manually. Exclude identifiers and post-outcome data. Sort time series in advance. A predefined split needs train and test labels. Compare pooled predictions with fold means as appropriate. Clustering uses all rows. Silhouette uses at most 3,000 samples.
+5. Download the study JSON and Python runner. Save the original data alongside them. In a fresh Python 3.12 environment run the following commands with your input filename.
+
+```sh
+python -m pip install scikit-learn==1.7.0 numpy==2.2.5 scipy==1.14.1
+python replay.py study.json data.csv
+```
+
+Replay checks the dataset SHA-256 and compares test indices, scores and runtime versions. Small numeric differences are possible. Reports include paper excerpts, links, column names, predictions and row numbers. Review before sharing.
+
+The [runner](replay.py) supports 10 classifiers, 10 regressors and K-means with 11 metrics across tasks. It can fit median imputation, scaling, one-hot categories and a TF-IDF text column within training folds. It supports random, chronological, grouped, predefined, forward, leave-one-out and cross-validation protocols. Browser runs time out after three minutes per step. Large computations may exhaust device memory. Custom architectures, image pipelines, arbitrary repository execution, GPU training and physical experiments require separate implementations or infrastructure. A matching score alone cannot validate a reproduction.
+
+PDF.js and the Pyodide worker process documents and datasets on the device. The first lab run downloads about 37 MB. The optional browser AI summary requires an available on-device model. Filenames and run settings can remain in browser history. The separate server-side quick runner supports Iris, Wine, Digits and WDBC.
 
 Research tools include classifier benchmarking, a three-trial validation search, archived retrieval rankings, a development-only hypothesis comparison and a CUDA notebook export. Running GPU training requires a separate GPU runtime. The complete private desktop workflow is documented below.
 
