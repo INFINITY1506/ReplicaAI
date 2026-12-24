@@ -33,7 +33,8 @@ function inferStudy(text){
     clustering:/k[ -]?means|silhouette|clustering/i
   })
   const folds=s.match(/\b(\d+)[ -]?fold/i)?.[1]
-  const ratio=s.match(/\b(\d{1,2})\s*(?:%?\s*[:/–-])\s*(\d{1,2})\s*%?(?:\s+(?:train|split|random|holdout|data))?/i)
+  const ratios=[...s.matchAll(/\b(\d{1,2})\s*%?\s*[:/–-]\s*(\d{1,2})\b/gi)].filter(m=>+m[1]+ +m[2]===100)
+  const ratio=ratios[0]
   const fraction=s.match(/test_size\s*=\s*0?\.(\d+)/i)
   const testPercent=fraction?100*Number('0.'+fraction[1]):ratio&&+ratio[1]+ +ratio[2]===100?+ratio[2]:Number(s.match(/(\d+)\s*%\s+(?:of (?:the )?data )?(?:for )?(?:testing|test set|test)\b/i)?.[1])||null
   const split=/predefined|provided (?:train|test)|official split/i.test(s)?'Predefined':
@@ -43,6 +44,9 @@ function inferStudy(text){
     /group shuffle split|group holdout/i.test(s)?'Group holdout':
     /leave[ -]one[ -]out|loocv/i.test(s)?'Leave one out':folds||/cross[ -]?validation/i.test(s)?'Cross-validation':testPercent?'Holdout':''
   const params={},conflicts=[]
+  if(new Set(ratios.map(m=>m[2])).size>1)conflicts.push('split ratio')
+  if(new Set([...s.matchAll(/(?:target|label|outcome|dependent variable)(?: column| variable)?\s*(?:is|was|=|:|named)\s*["']?([\w-]+)/gi)].map(m=>m[1].toLowerCase())).size>1)conflicts.push('target')
+  if(/(?:no|without|not)\s+(?:shuffl|stratif|standardiz|standardis)/i.test(s))conflicts.push('negated preprocessing or split')
   if(/\b(xgboost|lightgbm|catboost|neural networks?|transformers?|bert|cnn|lstm|resnet\d*)\b/i.test(s))conflicts.push('unsupported model mentioned')
   if(new Set([...s.matchAll(/\b(\d+)[ -]?fold/gi)].map(m=>m[1])).size>1)conflicts.push('fold count')
   if(folds&&testPercent)conflicts.push('holdout and folds')
@@ -75,7 +79,7 @@ function inferStudy(text){
   const evidence=s.split(/(?<=[.!?])\s+/).filter(t=>/train|fold|dataset|split|seed|accuracy|score|loss|regression|classifier|target|cluster|rmse|auc/i.test(t)).slice(0,10).map(t=>t.slice(0,420))
   return {tasks,models,metrics,params,split,folds:folds?+folds:null,testPercent,target,scale,
     seed:seeds.length===1?seeds[0]:null,reference:refs.length===1?refs[0]:null,
-    stratify:/stratified/i.test(s),shuffle:/shuffl/i.test(s),urls,evidence,conflicts}
+    stratify:/\bstratified/i.test(s)&&!/(?:no|without|not)\s+stratif/i.test(s),shuffle:/\bshuffl/i.test(s)&&!/(?:no|without|not)\s+shuffl/i.test(s),urls,evidence,conflicts}
 }
 
 const lab13=(()=>{
@@ -336,6 +340,7 @@ const lab13=(()=>{
     sc.textContent='Scores depend on your mapping. Agreement alone cannot establish an exact reproduction.'
     if(auto){
       const ready=only(p.tasks)&&model.value&&metric.value&&p.scale&&p.seed!=null&&!p.conflicts.length&&
+        names.filter(n=>/^(target|label|outcome|class|response|y)$/i.test(n)&&n!==target.value).length===0&&
         findColumn(p.target)&&!text.value&&group.disabled&&
         (['Holdout','Chronological'].includes(p.split)&&p.testPercent||p.split==='Cross-validation'&&p.folds||p.split==='Leave one out')&&
         !names.some(n=>/^(split|group|fold|partition|patient_id|subject_id)$/i.test(n))
@@ -384,4 +389,3 @@ const lab13=(()=>{
   button(hero,'Use your dataset',()=>open())
   return {open,fromPaper,reset}
 })()
-
