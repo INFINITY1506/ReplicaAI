@@ -1,4 +1,21 @@
-# ReplicaAI · Phase 10
+# ReplicaAI · Phase 11
+
+## Research validation · v0.11.0
+
+[Manuscript](publication/manuscript.pdf) · [Review checklist](publication/REVIEW.md) · [Paired results](publication/paired.csv)
+
+The held-out reranking gain was inconclusive (+0.49 percentage points across 408 QASPER papers). Run the audit from a fresh checkout before running benchmarks that replace the stored development results.
+
+```sh
+python -m pip install -r requirements-validation.txt
+python -m pip check
+python audit_release.py
+python -m unittest -v
+```
+
+For full replay install PyTorch for your device and Transformers 4.57.6, then run `python setup_retrieval.py` and `python audit_release.py --replay`. Windows users can run Setup-Retrieval.cmd before the replay command. This downloads pinned model files and QASPER data. The command compares the original frozen rule against every saved test ranking without changing the reservation. GPU precision and model runtime differences can change rankings.
+
+## Local application
 
 Double-click Start.cmd with Python 3.12 installed. Open http://127.0.0.1:5186 if the browser does not open automatically. For an isolated install, activate a virtual environment and run `python -m pip install -r requirements.txt`, then `python launch.py`. The local development server is intended for one user.
 
@@ -22,7 +39,7 @@ Optional memory retrieves a previous distinct validation configuration with matc
 
 CPU studies create a separate stratified 80/20 split and choose configurations by mean five-fold accuracy on the training portion. In each fold the scaler fits only training examples. GPU studies use Phase 4 splits and select each checkpoint by validation loss. The agent saves selection.json before scoring the baseline and frozen winner on the test set. It reports negative differences unchanged. A tuned score is not a paper reproduction. Use Search & reproduce for the original protocol.
 
-Choose Download report & replay files. Extract the ZIP and read report.md. Run python research_worker.py --evaluate after installing the exported dependencies to reproduce the selected score. GPU replay requires compatible PyTorch and CUDA. The included examples use Wine and MNIST. The source ZIP excludes local dependency folders, caches and non-example jobs.
+Choose Download report & replay files. Extract the ZIP and read report.md. Run python research_worker.py --evaluate after installing the exported dependencies to reproduce the selected score. GPU replay requires compatible PyTorch and CUDA. This release excludes training jobs, weights and caches.
 
 ## Phase 8 · Search and reproduce
 
@@ -104,6 +121,7 @@ For longer papers ReplicaAI ranks text passages using methods and results keywor
 The first visit runs a curated [Trabelsi et al. baseline](https://www.lgi2a.univ-artois.fr/~lefevre/AISI%272015.pdf#page=7) using 1-NN on Iris with leave-one-out validation. Raw features are assumed. Only four bundled scikit-learn datasets and classifiers are executable. Folds and holdouts use stratified shuffling. Standardization is fitted within each training split. The scaling check reuses the same splits. Gaps are descriptive.
 
 Run `python -m unittest -v` for offline tests. A live check requires Ollama and the model. Use the excerpt above to verify suggested settings, then try [Attention Is All You Need](https://arxiv.org/abs/1706.03762) to check analysis-only behavior for translation.
+
 
 
 

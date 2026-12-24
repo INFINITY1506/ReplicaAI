@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Rank agreement and passage length for evidence retrieval on QASPER</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#dee4ea;color:#172c40;font:11.5pt/1.39 Georgia,serif}
+section{width:210mm;height:297mm;position:relative;padding:19mm 21mm;background:white;margin:auto;break-after:page}section:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;letter-spacing:1.4px;text-transform:uppercase;color:#116b68;font:bold 9pt Arial;border-bottom:2px solid;padding-bottom:10px}
+footer{position:absolute;bottom:14mm;left:21mm;right:21mm;border:0;border-top:1px solid #bacbd4;padding:10px 0 0;color:#496176}
+h1,h2,h3,table,aside,small{font-family:Arial,sans-serif}h1{font-size:28pt;line-height:1.09;letter-spacing:-1px;margin:28px 0 20px}h2{font-size:21pt;margin:23px 0 12px}h3{font-size:13pt;color:#08655e;margin:19px 0 6px}p{margin:0 0 10px}aside{background:#edf6f4;border-left:4px solid #137f77;padding:16px;font-size:11pt;margin:16px 0}table{width:100%;border-collapse:collapse;font-size:10.5pt;font-variant-numeric:tabular-nums}td,th{padding:7px;border-bottom:1px solid #c9d7dc;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#17354a;color:white}tr:last-child{background:#edf6f4}small{font-size:10pt;display:block;line-height:1.42;margin-top:8px;color:#445a6a}a{color:#08655e}svg{width:100%;display:block;font:13px Arial;fill:#17354a}
+section:last-child{font-size:11pt;line-height:1.33}small{font-size:9.5pt;line-height:1.32}h3{margin-top:16px}</style>
+<section><header>ReplicaAI <span>Research note &nbsp; / &nbsp; Review draft</span></header>
+<h1>Do rank agreement and passage length improve evidence retrieval on QASPER?</h1>
+<h3>Abstract</h3>
+<p>When several retrieval systems agree on a long paragraph, should it outrank the first choice of a cross-encoder? We tested this question with a fixed five-passage shortlist. A local language model proposed three rules using development summaries. The best rule added a bonus for agreement and length. We then compared it with the original ranking on one question from each of 408 eligible test papers.</p>
+<aside>The rule ranked an annotated passage first in 184 cases, compared with 182 for the baseline. The paired difference was +0.49 percentage points (95% bootstrap interval −2.45 to +3.43). A two-sided exact McNemar test gave <i>p</i> = 0.8714. The evidence leaves both benefit and harm plausible.</aside>
+<h3>1 &nbsp; Research question</h3>
+<p>QASPER links questions about research papers to evidence in the paper [1]. A reader who sees only the first retrieved paragraph may miss relevant evidence even when the shortlist contains it. We ask whether simple information already present in the retrieval pipeline helps put that evidence first.</p>
+<p>Agreement can indicate that different retrieval methods found a useful passage. It can also amplify a shared error, especially when one ranking combines the others. Length may reward informative context or merely favor verbose passages. These competing explanations motivate a paired comparison on the same questions.</p>
+<h3>2 &nbsp; Population and endpoint</h3>
+<p>We normalized whitespace, removed empty body paragraphs and retained the first occurrence of duplicate text. We pooled evidence from answerable annotations and required at least one exact body match. A first-ranked match counts as a hit even if a full answer requires multiple passages.</p>
+<p>Of 1,005 development questions across 281 papers, 888 questions from 276 papers qualified. On the separate test split, 408 of 416 papers qualified. Within each, we chose the eligible question with the smallest SHA-256 digest of the prefix “ReplicaAI-7:” followed by its ID. This gives each eligible paper equal weight.</p>
+<footer>Evidence retrieval &nbsp; / &nbsp; v0.11.0<span>01 &nbsp; / &nbsp; 03</span></footer></section>
+<section><header>ReplicaAI <span>Methods &nbsp; / &nbsp; Model selection</span></header>
+<h2>3 &nbsp; From retrieval to a frozen rule</h2>
+<p>We prepended the section heading to each passage. Within each paper we fitted TF–IDF on unigrams and bigrams using sublinear term frequencies and English stop-word removal. We also ranked paragraphs by the dot product of normalized BGE-small-en-v1.5 embeddings [3], with a retrieval instruction on the query.</p>
+<p>Reciprocal rank fusion [2] summed 1/(10 + rank) over the two lists, counting from one. A MiniLM cross-encoder [4] scored the first 20 fused passages or all available passages if fewer. We retained up to five in descending score order. Both neural models used a 384-token limit. This final list defines the baseline.</p>
+<h3>Candidate generation and selection</h3>
+<p>Qwen2.5 14B received development summaries and a fixed vocabulary of eight signals. It proposed three pairs and chose a strength for each. The software evaluated every proposal on the same 888 questions. We selected by first-place hits, then mean reciprocal rank through five (MRR@5), then proposal order.</p>
+<table><tr><th>Development ranking</th><th>Weight</th><th>Hits</th><th>Hit@1</th></tr>
+<tr><td>MiniLM baseline</td><td>—</td><td>340</td><td>38.29%</td></tr>
+<tr><td>Evaluation and methods cues</td><td>0.18</td><td>340</td><td>38.29%</td></tr>
+<tr><td>Nearby passage and heading overlap</td><td>0.55</td><td>330</td><td>37.16%</td></tr>
+<tr><td>Agreement and length (selected)</td><td>0.32</td><td>343</td><td>38.63%</td></tr></table>
+<aside>For MiniLM rank <i>j</i>, score = 1 − 0.20(<i>j</i> − 1) + 0.32(<i>A</i> + <i>L</i>).<br>
+<i>A</i> averages reciprocal ranks in the lexical, dense and fused top five, with zero for absence. <i>L</i> equals one for at least 70 whitespace-separated words and zero otherwise. Ties preserve MiniLM order.</aside>
+<h3>Primary analysis</h3>
+<p>The software saved the rule and a digest of the plan locally before test evaluation. This internal record has no external preregistration timestamp. The sole primary comparison used a two-sided exact McNemar test at α = 0.05. Under the null, either method wins each discordant pair with probability one half.</p>
+<p>We resampled the 408 paired paper outcomes with replacement 10,000 times using NumPy’s default generator with seed 42. The 2.5th and 97.5th percentiles of the mean differences form the interval. Other comparisons are descriptive.</p>
+<footer>Evidence retrieval &nbsp; / &nbsp; v0.11.0<span>02 &nbsp; / &nbsp; 03</span></footer></section>
+<section><header>ReplicaAI <span>Results &nbsp; / &nbsp; Interpretation</span></header>
+<h2>4 &nbsp; Two additional first-place hits</h2>
+<table><tr><th>Test ranking</th><th>Hits</th><th>Hit@1</th><th>Hit@5</th><th>MRR@5</th></tr>
+<tr><td>Section TF–IDF</td><td>115</td><td>28.19%</td><td>64.71%</td><td>0.410</td></tr>
+<tr><td>Dense</td><td>163</td><td>39.95%</td><td>72.55%</td><td>0.527</td></tr>
+<tr><td>Reciprocal rank fusion</td><td>142</td><td>34.80%</td><td>76.23%</td><td>0.498</td></tr>
+<tr><td>MiniLM baseline</td><td>182</td><td>44.61%</td><td>80.64%</td><td>0.582</td></tr>
+<tr><td>Agreement and length</td><td>184</td><td>45.10%</td><td>80.64%</td><td>0.587</td></tr></table>
+<small>Table 1. Each row covers 408 papers. Hit@5 records any match in the first five. MRR@5 averages reciprocal first-match rank with zero for a miss.</small>
+<svg viewBox="0 0 620 90" role="img" aria-label="Paired Hit at one difference of positive 0.49 percentage points with interval crossing zero">
+<path stroke="#9fb3bf" d="M50 60H570 M310 6V65" stroke-dasharray="4 3"/>
+<path stroke="#08766d" stroke-width="3" d="M151 31H533 M151 23V39 M533 23V39"/>
+<circle cx="342" cy="31" r="6" fill="#08766d"/><g text-anchor="middle"><text x="151" y="18">−2.45</text><text x="342" y="18">+0.49</text><text x="533" y="18">+3.43</text><text x="50" y="78">−4 pp</text><text x="310" y="78">0</text><text x="570" y="78">+4 pp</text></g></svg>
+<small>Figure 1. Candidate minus baseline Hit@1 in percentage points with paired 95% interval.</small>
+<h3>What changed?</h3>
+<p>The rule corrected 20 first-place misses and displaced 18 correct choices. Both methods succeeded on 162 questions and missed on 208. Only 38 pairs informed the exact test. The same 329 questions had evidence in the top five under either ordering because the candidate could only reorder the shortlist.</p>
+<h3>Limits and implications</h3>
+<p>The interval crosses zero and does not establish equivalence. We retain MiniLM. The exact-match filter omits questions supported solely by non-body evidence. One question per paper also leaves within-paper variation unmeasured. Differences between development and test rates reflect different question sets and weighting. The experiment measures passage retrieval, without testing answer quality or the novelty of generated hypotheses.</p>
+<p>A future study could separate the two signals on an independent corpus and define a minimum useful improvement before choosing its sample size. Replaying these same papers checks reproducibility only.</p>
+<h3>References and artifacts</h3>
+<small>[1] Dasigi et al. (2021). <a href="https://aclanthology.org/2021.naacl-main.365/">A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers</a>. NAACL.<br>
+[2] Cormack, Clarke &amp; Büttcher (2009). <a href="https://doi.org/10.1145/1571941.1572114">Reciprocal rank fusion outperforms Condorcet and individual rank learning methods</a>. SIGIR.<br>
+[3] BAAI. <a href="https://huggingface.co/BAAI/bge-small-en-v1.5">BGE-small-en-v1.5</a>. &nbsp; [4] Sentence Transformers. <a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">MS MARCO MiniLM-L6-v2</a>.<br>
+ReplicaAI v0.11.0 includes the frozen plan, paired rankings and audit script. AI tools assisted with implementation and drafting. Human author review is pending.</small>
+<footer>Evidence retrieval &nbsp; / &nbsp; v0.11.0<span>03 &nbsp; / &nbsp; 03</span></footer></section></html>
+
