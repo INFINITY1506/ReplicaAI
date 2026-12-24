@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReplicaAI · Reproduction lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#182138;font:14px/1.5 "Segoe UI",Arial,sans-serif}header{background:white;border-bottom:1px solid #e3e6ef}nav,main{max-width:1180px;margin:auto;padding:0 32px}nav,.row,.logo,.status,button,.title{display:flex;align-items:center;gap:10px}nav{height:72px;gap:29px}.logo{font-size:22px;letter-spacing:-1px;font-weight:750;margin-right:24px}.logo b,a,.accent{color:#5a4ae5}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;justify-content:center;font-weight:600;border:1px solid #d9deeb;background:white;padding:10px 16px;border-radius:9px}button:hover{background:#f2f1ff;border-color:#a69bf9}button:disabled{opacity:.6;cursor:wait}nav button,.link{border:none;background:none;color:#606c82;padding:0;font-size:14px}nav button{height:100%;border-radius:0;border-bottom:3px solid transparent;padding:3px 2px 0}nav button.active{color:#5443dc;border-bottom-color:#6354ea}.status{margin-left:auto;color:#526075;font-size:13px}.dot{background:#16ad85;border-radius:100%;width:8px;height:8px;box-shadow:0 0 0 4px #ecfaf5}
+.hero{position:relative;overflow:hidden;background:linear-gradient(108deg,#eeefff,#ede9ff 65%,#dcdafe);padding:28px 32px;margin:28px 0 24px;border-radius:18px}canvas{position:absolute;right:0;top:0;height:100%;width:56%}.hero>*:not(canvas){position:relative}h1{letter-spacing:-1.45px;font-size:34px;line-height:1.2;margin:6px 0 8px}p{margin:0;color:#606c82}.tag{font-size:11px;letter-spacing:1.6px;font-weight:750;color:#5946cc}.grid{display:grid;grid-template-columns: .93fr 1.07fr;gap:24px;align-items:start}section,dialog{background:white;border:1px solid #e0e4ef;box-shadow:0 3px 8px #25265805;border-radius:16px;padding:24px;min-width:0}.row{justify-content:space-between;flex-wrap:wrap}.title{font-size:18px;font-weight:650;letter-spacing:-.45px}.icon{height:34px;width:34px;border-radius:10px;display:grid;place-items:center;background:#eeedff;color:#594ce3}svg{flex-shrink:0}.source{margin:20px 0 16px;padding:15px;border:1px solid #e1e4ed;border-radius:11px;background:#fafbfe;line-height:1.45;overflow-wrap:anywhere}.source p,small,.hint{font-size:13px;color:#66738a}.source p{margin-top:6px}.source a{text-decoration:none}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}label{font-size:13px;font-weight:600;color:#46526b}input,select,textarea{border:1px solid #d9deea;border-radius:8px;background:white;width:100%;padding:9px;font-weight:400;margin-top:5px;color:#1e2940;font-size:14px}input,select{height:41px}.primary{background:#5949e5;color:white;border:none;padding:13px 20px}.primary:hover{background:#493acd}#go{width:100%;margin-top:20px}.pill{background:#e6f8f1;color:#08795b;padding:5px 10px;font-size:12px;font-weight:600;border-radius:18px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;margin:24px 0;gap:12px}.metrics div+div{border-left:1px solid #e4e7ee;padding-left:18px}.metrics strong{display:block;font-size:29px;letter-spacing:-1.1px;font-weight:650}.metrics span{font-size:16px;letter-spacing:0}
+.chart{padding:17px 18px 10px;border:1px solid #e4e7ef;border-radius:12px}.bar{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin-top:16px}.track{height:14px;background:#f1f3f9;border-radius:4px;overflow:hidden}.fill{height:100%;border-radius:4px}.axis{display:flex;justify-content:space-between;margin:6px 62px 0 96px;font-size:11px;color:#758097}.note{background:#f5f4ff;padding:15px 17px;margin:18px 0;border-radius:11px}.note p,dialog p{margin-top:6px;line-height:1.6}.note p{font-size:13px;color:#4d5572}footer{text-align:center;margin:24px;color:#6b7688;font-size:12px}dialog{width:min(560px,95vw);color:inherit;max-height:85vh}dialog::backdrop{background:#10173566}textarea{height:150px;resize:vertical}hr{border:none;border-top:1px solid #e5e8ef;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#notice{color:#914111;margin-top:10px}.link{color:#5646d9}.item{width:100%;justify-content:space-between;margin-top:10px;text-align:left;overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}canvas{opacity:.35}.status{display:none}nav,main{padding:0 16px}nav{gap:16px}.logo{margin:0}.hero{padding:22px}h1{font-size:28px}section{padding:18px}}
+@media(max-width:520px){.logo{font-size:18px;gap:4px}nav button{font-size:12px}nav{gap:10px}nav svg{width:26px}.metrics strong{font-size:21px}.metrics div+div{padding-left:7px}.metrics{gap:4px}.metrics span,small{font-size:12px}.title{font-size:16px}.fields{gap:10px}.chart{padding:12px}.hero{margin:16px 0}.row button{font-size:12px;padding:8px}.bar{gap:5px}.axis{margin:6px 56px 0 91px}}
+
+.hero button{display:inline-flex;margin:16px 10px 0 0;padding:10px 18px}
+.hero button[hidden]{display:none!important}
+dialog{width:min(700px,95vw);overflow-wrap:anywhere}
+#analysisBody h2{margin:6px 0 18px;letter-spacing:-.6px;line-height:1.2}
+#analysisBody>p{margin-bottom:14px}
+#analysisBody summary{color:#5949e5;cursor:pointer;font-weight:600;margin-top:10px}
+blockquote{margin:10px 0;border-left:3px solid #aba3ef;padding-left:12px;color:#46526b}
+#analysisBody button,#parse{margin-top:14px}
+#err{color:#834710}
+#generate{width:100%;margin-top:10px;color:#5546de;border-color:#cdc8ff}
+dialog:has(#codePreview){width:min(890px,96vw)}
+#codePreview{background:#141d36;color:#e5e9ff;line-height:1.65;max-height:42vh;overflow:auto;border-radius:12px;padding:17px;white-space:pre;font:13px/1.65 Consolas,monospace;tab-size:4}
+#codeStatus{padding:12px 16px;border-radius:9px;background:#f0efff;color:#453b91;margin:12px 0;overflow-wrap:anywhere}
+#codeStatus[data-state="ok"]{background:#e6f8f1;color:#08795b}
+#codeStatus[data-state="warn"]{background:#fff4e3;color:#874811}
+dialog:has(#gpuPanel){width:min(970px,96vw)}
+#gpuPanel{display:grid;grid-template-columns: minmax(260px, .82fr) minmax(350px,1.18fr);gap:24px}
+#gpuPanel .fields{gap:12px}
+#gpuPanel .primary{width:100%;margin:16px 0 8px}
+#gpuPanel .note{margin:12px 0}
+#gpuPanel progress{width:100%;height:10px;accent-color:#5949e5}
+#gpuPanel .metrics{margin:15px 0}
+#gpuPanel .metrics strong{font-size:23px}
+#gpuPanel a{font-weight:600;text-decoration:none}
+#gpuPanel svg{width:100%;display:block}
+#gpuPanel .chart{margin:14px 0}
+#gpuPanel select{padding:6px}
+#gpuPanel small{display:block}
+@media(max-width:780px){#gpuPanel{grid-template-columns:1fr}}
+dialog:has(#investPanel){width:min(810px,96vw)}
+#investPanel .note{margin:14px 0}
+#investPanel .source{margin:12px 0}
+#investPanel .source p{font-size:14px}
+#investPanel summary{cursor:pointer;color:#5443dc;font-weight:600}
+#investPanel details{margin:14px 0}
+#investPanel .metrics{margin:14px 0}
+#investPanel h3{margin:18px 0 4px}
+#investPanel .pill{display:inline-block}
+#investPanel .compact{width:auto;height:auto;margin-right:7px}
+#investPanel .primary{margin-top:12px}
+#investPanel .mono{font-family:Consolas,monospace}
+#investPanel progress{width:100%;accent-color:#5949e5}
+#investButton{width:100%;margin-top:16px;border-color:#cfcafd;color:#5041ca;background:#f6f5ff}
+dialog:has(#suite){width:min(940px,96vw)}
+#suite .tool{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0}
+#suite select{width:auto;max-width:100%;margin:0}
+#suite input{width:auto;height:auto;margin:0 6px 0 0}
+#suite progress{width:100%;accent-color:#5949e5}
+#suite .scroll{overflow-x:auto}
+#suite table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#suite th,#suite td{padding:10px;text-align:right;border-bottom:1px solid #e5e8f2}
+#suite th{background:#f5f6fc;color:#59647a}
+#suite th:first-child,#suite td:first-child{text-align:left}
+#suite td.winner{color:#08795b;background:#e9faf4;font-weight:650}
+#suite h3{margin:18px 0 4px;letter-spacing:-.3px}
+#suite p{font-size:13px;margin:4px 0 12px}
+#suite summary{cursor:pointer;font-weight:600;color:#5544da;margin:12px 0}
+#suite a{font-weight:600}
+#suite .source{padding:12px;margin:8px 0}
+#suite .note{margin:12px 0}
+@media(max-width:600px){nav{overflow-x:auto;gap:12px}nav button{white-space:nowrap}nav .logo{margin-right:4px}nav .logo svg{display:none}}
+dialog:has(#papers){width:min(1100px,96vw);max-height:93vh}
+#papers{font-size:14px}
+#papers .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+#papers .controls>*{width:auto;margin:0;min-width:0;max-width:100%}
+#papers .controls>input{flex:1;min-width:140px}
+#papers button{font-size:13px;padding:9px 13px}
+#papers button.selected{background:#eceaff;color:#493acf;border-color:#cfc9ff}
+#papers h3{margin:18px 0 6px;letter-spacing:-.3px}
+#papers p{margin:5px 0 10px}
+#papers summary{cursor:pointer;color:#5543d3;font-weight:600}
+#papers .note{margin:10px 0}
+#papers .scroll{overflow-x:auto}
+#papers table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}
+#papers td,#papers th{padding:10px 9px;text-align:right;border-bottom:1px solid #e3e5ee;font-size:13px}
+#papers th{background:#f4f6fb;color:#53617d}
+#papers td:first-child,#papers th:first-child{text-align:left}
+#papers .measure{display:flex;gap:10px;align-items:center;justify-content:end}
+#papers .track{width:92px;height:8px}
+#papers .measure b{width:56px}
+#papers .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+#papers .cards>div{background:#f3f4fe;border:1px solid #e8e8f7;padding:12px 16px;border-radius:12px}
+#papers .cards b{display:block;font-size:24px;letter-spacing:-.7px}
+#papers .paper{display:block;width:100%;text-align:left;margin:8px 0;font-weight:500}
+#papers .paper small{display:block;margin-top:4px}
+#papers progress{width:100%;accent-color:#5346df}
+#papers .excerpt{background:#f7f8fc;padding:12px 14px;border-left:3px solid #958afa;overflow-wrap:anywhere}
+#papers .excerpt.match{background:#ebfbf5;border-color:#2fa47d}
+#papers a{font-weight:600;text-decoration:none}
+@media(max-width:700px){#papers .cards{grid-template-columns:1fr 1fr}dialog:has(#papers){padding:14px}#papers .cards b{font-size:20px}}
+dialog:has(#autoPanel){width:min(945px,96vw);max-height:93vh}
+#autoPanel .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+#autoPanel .controls button{font-size:13px;padding:10px 14px}
+#autoPanel .controls select{width:auto;max-width:100%;margin:0}
+#autoPanel .controls input[type=checkbox]{width:auto;height:auto;margin:0 7px 0 0}
+#autoPanel .note{margin:12px 0}
+#autoPanel summary{cursor:pointer;color:#5348c5;font-weight:600}
+#autoPanel p{margin:6px 0;overflow-wrap:anywhere}
+#autoPanel details{margin:12px 0}
+#autoPanel .source{margin:12px 0}
+#autoPanel .scroll{overflow:auto}
+#autoPanel table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#autoPanel td,#autoPanel th{padding:11px 9px;text-align:right;font-size:13px;border-bottom:1px solid #e4e7f2}
+#autoPanel th{background:#f5f6fd;color:#53617e}
+#autoPanel td:first-child,#autoPanel th:first-child{text-align:left}
+#autoPanel .metrics{margin:12px 0}
+#autoPanel progress{width:100%;accent-color:#5545db}
+#autoPanel a{font-weight:600;text-decoration:none}
+#autoPanel .track{height:7px;margin-top:4px}
+#autoPanel .fill{background:#6254db}
+#autoPanel label{display:block}
+#autoPanel button.active{background:#eeebff;color:#5645cd}
+dialog:has(#agentPanel){width:min(1010px,96vw);max-height:92vh}
+#agentPanel .line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+#agentPanel .line>*{max-width:100%;width:auto;margin:0}
+#agentPanel button{font-size:13px;padding:10px 14px}
+#agentPanel select{max-width:100%;min-width:0}
+#agentPanel .line select{flex:1;min-width:150px}
+#agentPanel .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#agentPanel .note{margin:14px 0}
+#agentPanel .source{margin:12px 0}
+#agentPanel .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#agentPanel .kpis div{padding:15px;border-radius:12px;background:#f4f5fc}
+#agentPanel .kpis b{display:block;letter-spacing:-.7px;font-size:23px}
+#agentPanel p{margin:6px 0}
+#agentPanel a{color:#5544d7;text-decoration:none;font-weight:600}
+#agentPanel summary{cursor:pointer;color:#5144cf;font-weight:600}
+#agentPanel details{margin:10px 0}
+#agentPanel .trial{display:grid;align-items:center;grid-template-columns:30px 145px 1fr 76px;gap:8px;font-size:13px;padding:8px 0}
+#agentPanel .trial b{text-align:right}
+#agentPanel .track{height:11px}
+#agentPanel .fill{background:#8478ea}
+#agentPanel .best .fill{background:#0ba17b}
+#agentPanel .best{color:#087457;font-weight:600}
+#agentPanel .best .track{background:#e9f7f3}
+#agentPanel input[type=checkbox]{width:auto;height:auto;margin-right:6px}
+#agentPanel progress{width:100%;accent-color:#5744dc}
+@media(max-width:660px){#agentPanel .fields,#agentPanel .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#agentPanel .trial{grid-template-columns:20px 88px 1fr 54px;gap:6px;font-size:12px}dialog:has(#agentPanel){padding:16px}}
+nav{gap:20px;overflow-x:auto}nav button{white-space:nowrap}
+dialog:has(#lab){width:min(1010px,96vw);max-height:94vh}
+#lab .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+#lab .toolbar>*{width:auto;margin:0;max-width:100%}
+#lab .toolbar .flex{flex:1;min-width:160px}
+#lab button{font-size:13px;padding:9px 13px}
+#lab button.chosen{border-color:#bdb6ff;color:#4c3eca;background:#efedff}
+#lab p{margin:7px 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#lab h2{font-size:24px;letter-spacing:-.7px;margin:6px 0 14px}
+#lab h3{margin:17px 0 6px;font-size:16px}
+#lab .box{border:1px solid #e1e5ef;background:#fafbfe;border-radius:12px;padding:15px;margin:10px 0}
+#lab .summary{background:#f1efff;border-radius:14px;padding:16px 19px}
+#lab .label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#5742cf;font-weight:700}
+#lab .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}
+#lab .metrics strong{font-size:25px}
+#lab a{font-weight:600;text-decoration:none}
+#lab .bars{display:flex;height:14px;overflow:hidden;border-radius:6px;margin:12px 0}
+#lab .scroll{overflow-x:auto}
+#lab table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right; font-variant-numeric:tabular-nums;font-size:13px}
+#lab th,#lab td{padding:9px;border-bottom:1px solid #e7e9f0}
+#lab th{background:#f4f5fb;color:#606e88}
+#lab td:first-child,#lab th:first-child{text-align:left}
+#lab tr:last-child{font-weight:bold;color:#5043d8}
+#lab summary{color:#5142c3;font-weight:600;cursor:pointer;margin:14px 0}
+#lab progress{width:100%;accent-color:#5746dc}
+#lab input[type=checkbox]{width:auto;height:auto;margin-right:8px}
+#lab label{display:block;margin-top:12px}
+#lab .hash{font:12px Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:700px){#lab .metrics{grid-template-columns:1fr 1fr}#lab .metrics div+div{padding-left:0;border:0}dialog:has(#lab){padding:14px}#lab h2{font-size:20px}}
+</style>
+<header><nav><div class="logo"><svg width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#5c4be6" stroke-width="3.8" stroke-linejoin="round"><path d="M18 3 33 11 18 19 3 11Z" fill="#e4deff"/><path d="m3 19 15 8 15-8M3 27l15 8 15-8"/></svg><span>Replica<b>AI</b></span></div><button class="active" onclick="window.scrollTo(0,0)">Workspace</button><button onclick="historyView()">Run history</button><button onclick="guide()">Guide</button><div class="status"><i class="dot"></i>Local CPU</div></nav></header>
+<main><div class="hero"><canvas id="wave"></canvas><div class="tag">REPRODUCTION LAB</div><h1>Reproduce an experiment</h1><p>Read papers with local AI, review the method and reproduce results.</p></div>
+<div class="grid"><section><div class="row"><div class="title"><span class="icon" id="doc"></span>Experiment setup</div><button class="link" onclick="importPaper()">+ New paper</button></div>
+<div class="source"><strong id="paperTitle"></strong><p id="citation"></p></div>
+<form id="setup"><div class="fields">
+<label>Dataset<select id="dataset" required><option value="">Choose dataset</option><option>Iris</option><option>Wine</option><option>Breast cancer (WDBC)</option><option>Digits</option></select></label>
+<label>Classifier<select id="model" required><option value="">Choose classifier</option><option>KNN</option><option>Logistic regression</option><option>Decision tree</option><option>Gaussian NB</option></select></label>
+<label>Evaluation<select id="protocol" required><option value="">Choose protocol</option><option>Leave one out</option><option>5 folds</option><option>10 folds</option><option>80/20 split</option></select></label>
+<label>Feature scaling<select id="scale" required><option value="">Choose scaling</option><option>Raw</option><option>Standardized</option></select></label>
+<label><span id="paramName">Neighbors (k)</span><input id="param" type="number" min="0.000001" max="100" required></label>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" required></label>
+<label>Published accuracy (%)<input id="target" type="number" step="any" min="0" max="100" required></label>
+<div class="hint" id="assumptions" style="align-self:center"></div></div>
+<div id="notice" role="alert"></div><button class="primary" id="go">▷ &nbsp; Run reproduction</button><button type="button" id="generate" onclick="generateProject()">&lt;/&gt; &nbsp; Generate Python project</button></form></section>
+<section aria-live="polite"><div class="row"><div class="title"><span class="icon" id="chartIcon"></span>Reproduction report</div><span class="pill" id="badge">Ready</span></div><div id="result"></div></section></div>
+<footer>ReplicaAI &nbsp; · &nbsp; Papers are processed locally. Run history stays in this browser.</footer></main>
+<dialog id="modal"><div class="row"><div class="title" id="heading"></div><button aria-label="Close" onclick="$('modal').close()">✕</button></div><hr><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),keys=['dataset','model','protocol','scale','param','seed','target']
+const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+$('doc').innerHTML=icon('M14 2H5v20h14V7l-5-5v5h5M9 12h6M9 16h5')
+$('chartIcon').innerHTML=icon('M4 3v17h17M9 15v-4m5 4V5m5 10V8')
+function wave(){
+let c=$('wave'),w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2,g=c.getContext('2d')
+for(let j=0;j<44;j++)for(let i=0;i<130;i++){
+let x=i/129,z=j/43,y=.56+.26*Math.sin(x*8-z*2)+.16*Math.cos(x*11+z*3)+.54*(z-.5)
+g.fillStyle='rgba('+(60+80*z)+',65,222,'+x*.72+')';g.beginPath();g.arc(x*w,h*y,1.2+x*1.45,0,7);g.fill()}
+}wave();window.onresize=wave
+const example={title:'Belief function combination: comparative study within the classifier fusion framework',sample:true,dataset:'Iris',model:'KNN',protocol:'Leave one out',scale:'Raw',param:1,seed:42,target:95.33,notes:'Table 2 baseline. Raw features assumed. Seed unused.'}
+let source,current,busy=false,runs=JSON.parse(localStorage.getItem('replicaRuns')||'[]')
+function parameter(reset){
+let m=$('model').value,el=$('param')
+$('paramName').textContent=({'KNN':'Neighbors (k)','Decision tree':'Max depth','Logistic regression':'Regularization (C)'})[m]||'Parameter'
+el.disabled=!m||m==='Gaussian NB';el.min=m==='Logistic regression'?0.000001:1;el.step=m==='Logistic regression'?'any':1
+if(reset)el.value=el.disabled?'':m==='Decision tree'?5:1
+}
+$('model').onchange=()=>parameter(true)
+function load(p){
+source=p;
+if(p.ai){latest=p.ai;reopen.hidden=false}
+$('paperTitle').textContent=p.title
+$('citation').innerHTML=p.sample?'Trabelsi et al. &nbsp; · &nbsp; <a href="https://www.lgi2a.univ-artois.fr/~lefevre/AISI%272015.pdf#page=7" target="_blank" rel="noopener">Table 2 ↗</a>':'Imported paper · Review all fields'
+for(let k of keys)$(k).value=p[k]??''
+$('assumptions').textContent=p.notes;parameter(false);$('notice').textContent=''
+}
+function empty(msg){$('badge').textContent='Ready';$('result').innerHTML='<p class="source">'+msg+'</p>';current=null}
+$('setup').oninput=()=>empty('Run the updated configuration to see its results.')
+function show(title,html){$('heading').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
+function guide(){show('How ReplicaAI works','<b>1. Add a paper</b><p>Upload a text PDF up to 12 MB and 60 pages, or paste a methods excerpt. Local AI explains methods and suggests experiments. Quick scan uses pattern matching. The model may miss details or misread tables. For multiple experiments, isolate one baseline and verify every value.</p><hr><b>2. Check the protocol</b><p>Use only the four listed scikit-learn datasets. Digits is 8×8. Folds and holdout are stratified and shuffled. Leave-one-out supports Iris and Wine. KNN uses uniform weights and Euclidean distance. Scaling is fitted inside each training split.</p><hr><b>3. Interpret the gap</b><p>The gap is measured accuracy minus published accuracy in percentage points. A close score alone cannot verify the methodology. The second run changes only feature scaling.</p><hr><button id="sample">Load published example</button>');$('sample').onclick=()=>{$('modal').close();load(example);empty('Run the Iris baseline to compare with Table 2.')}}
+async function api(path,body,json=false){
+let r=await fetch(path,{method:'POST',headers:{'X-Replica':'1',...(json?{'Content-Type':'application/json'}:{})},body})
+if(r.status===413)throw Error('Upload a smaller paper (12 MB maximum).')
+let data=await r.json();if(!r.ok)throw Error(data.error);return data
+}
+</script><script src="/reader.js"></script>
+<script>
+const pct=n=>Number(n).toFixed(2)+'%',signed=n=>(n>0?'+':'')+n.toFixed(2)
+function render(run){
+  current=run;let {p,r}=run
+$('badge').textContent='✓ Completed'
+let bar=(label,n,color)=>'<div class="bar">'+label+'<div class="track"><div class="fill" style="width:'+n+'%;background:'+color+'"></div></div><b>'+pct(n)+'</b></div>'
+let diff=Math.abs(r.gap),alt=p.scale==='Raw'?'Standardizing features':'Using raw features'
+$('result').innerHTML='<div class="metrics"><div><small>Published</small><strong>'+pct(p.target)+'</strong></div><div><small>Reproduced</small><strong class="accent">'+pct(r.accuracy)+'</strong></div><div><small>Gap</small><strong>'+signed(r.gap)+'<span> pp</span></strong></div></div><div class="chart"><div class="row"><b>Accuracy comparison</b><small>'+r.correct+' / '+r.tested+' correct</small></div>'+bar('Published',p.target,'#aeb9d2')+bar('Reproduced',r.accuracy,'#6454e9')+'<div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div><div class="note"><b class="accent">Scaling check</b><p id="analysis"></p></div><div class="row"><small>Macro F1 &nbsp; <b>'+r.macroF1.toFixed(4)+'</b></small><small>'+r.seconds+' s · Includes both runs</small></div><hr><div class="row"><button class="link" onclick="details()">View run details →</button><button onclick="download()">'+icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')+'Export report</button></div>'
+$('analysis').textContent=alt+' gave '+pct(r.alternative)+' accuracy ('+signed(r.alternative-r.accuracy)+' pp). '+(diff<.005?'The main score matches at two decimals. Verify the protocol independently.':'Check dataset versions, split selection and model settings before attributing the gap to scaling.')
+}
+function report(){
+let {p,r,date}=current
+return ['ReplicaAI | Experiment report',date,p.title,p.sample?'Reference: https://www.lgi2a.univ-artois.fr/~lefevre/AISI%272015.pdf#page=7 (Table 2, Iris 1-NN only, verify any edits)':'User-supplied source','',p.dataset+' · '+r.shape.join(' × '),r.estimator,p.protocol+' · '+p.scale+' features · seed '+p.seed,'Folds and holdouts use stratified shuffling. Leave-one-out is deterministic. Scaling is fitted on training samples only.','', 'Published accuracy (entered) '+pct(p.target),'Measured accuracy '+pct(r.accuracy)+' ('+r.correct+'/'+r.tested+')','Difference '+signed(r.gap)+' percentage points','Macro F1 '+r.macroF1.toFixed(6),$('analysis').textContent,'','Confusion matrix · rows true, columns predicted',r.classes.join(' | '),...r.confusion.map(row=>row.join('\t')),'Misclassified row indices (zero-based) '+JSON.stringify(r.errors),'','Python '+r.python+' · scikit-learn '+r.sklearn+' · NumPy '+r.numpy,'SHA-256 of X and y bytes '+r.fingerprint,'Elapsed '+r.seconds+' seconds','', 'Run configuration',JSON.stringify(p,null,2)].join('\n')
+}
+function details(){show('Run details','<pre id="info"></pre>');$('info').textContent=report()}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'}));a.download='ReplicaAI-'+current.p.dataset+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function historyView(){
+show('Run history','<p>Last 20 runs on this browser. Select one to restore it.</p>')
+for(let run of runs){
+let b=document.createElement('button');b.className='item';b.textContent=run.p.dataset+' · '+run.p.model+' · '+pct(run.r.accuracy)+' — '+new Date(run.date).toLocaleString()
+b.onclick=()=>{load(run.p);render(run);$('modal').close()};$('body').append(b)}
+if(runs.length){let b=document.createElement('button');b.className='link';b.style.marginTop='20px';b.textContent='Clear history';b.onclick=()=>{if(confirm('Clear saved runs in this browser?')){runs=[];localStorage.removeItem('replicaRuns');$('modal').close()}};$('body').append(b)}
+}
+async function execute(){
+if(busy)return
+let p={...source,...Object.fromEntries(keys.map(k=>[k,$(k).value]))}
+busy=true;$('notice').textContent='';empty('Training on local CPU and testing the alternative scaling method…');$('badge').textContent='Running'
+document.querySelectorAll('form input,form select,button').forEach(x=>x.disabled=true)
+try{
+let r=await api('/run',JSON.stringify(p),true),run={p,r,date:new Date().toISOString()}
+render(run);runs=[run,...runs].slice(0,20)
+try{localStorage.setItem('replicaRuns',JSON.stringify(runs))}catch{$('notice').textContent='Browser history could not be saved.'}
+}catch(e){$('notice').textContent=e.message;empty('Check the configuration and retry.')}
+finally{busy=false;document.querySelectorAll('form input,form select,button').forEach(x=>x.disabled=false);parameter(false)}
+}
+$('setup').onsubmit=e=>{e.preventDefault();execute()}
+if(runs.length){load(runs[0].p);render(runs[0])}else{load(example);execute()}
+</script><script src="/code.js"></script><script src="/gpu.js"></script><script src="/investigate.js"></script><script src="/benchmark.js"></script><script src="/study.js"></script><script src="/autonomy.js"></script><script src="/research.js"></script><script src="/discovery.js"></script></html>
+

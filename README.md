@@ -1,0 +1,113 @@
+# ReplicaAI · Phase 10
+
+Double-click Start.cmd with Python 3.12 installed. Open http://127.0.0.1:5186 if the browser does not open automatically. For an isolated install, activate a virtual environment and run `python -m pip install -r requirements.txt`, then `python launch.py`. The local development server is intended for one user.
+
+## Phase 10 · Scientific discovery
+
+Open http://127.0.0.1:5186/#discovery. The study selector includes a completed held-out comparison and an exploratory numerical-evidence study. View the research report in your browser, or export the paper, plan, inputs to the scoring rule, paired rankings and verification script. The knowledge base searches paper titles and IDs, hypothesis rationales, past experiment summaries and your local notes. Refresh index after a new optimization run. Notes are stored in discoveries/knowledge.sqlite and excluded from the source distribution.
+
+Choose New hypothesis to run another development study. A local model proposes three pairs of ranking signals and a bonus strength using development summaries only. Duplicate and invalid proposals are filtered. Deterministic rules fill missing proposals if the model is unavailable. Only predefined transformations execute. Focus options steer proposal generation, not the inclusion criteria. Each candidate is tested on all 888 eligible development questions. Select by Hit@1, then MRR@5, then proposal order.
+
+The local test reservation is included in this release. New studies use development data only. The original held-out study used QASPER v0.3 test data after the model was fixed. The agent retained one question per eligible paper, compared the selected rule against MiniLM and reported a two-sided exact McNemar test and paired bootstrap interval. The other rankers are descriptive controls. This is an internal timestamped plan rather than an external registration. The filter and score are custom passage-retrieval measures. They do not evaluate scientific novelty or answer accuracy. Keep the baseline unless a future independent study supports changing it.
+
+The saved reports, library and verifier run without the language model. New studies use the cached QASPER development data or download its verified public archive on first use. To verify an export, extract the ZIP and run python verify_discovery.py. The checker verifies recorded counts, outcomes and plan consistency without running the original models. Run python -m unittest from this folder for the full test suite.
+
+## Phase 9 · Research agent
+
+Open http://127.0.0.1:5186/#agent. Choose New study, use a workspace configuration, or start from a reproduction, investigation or completed GPU run. The app keeps up to six active or waiting studies in a local queue. Keep the server running. If you stop it, waiting jobs are picked up on launch. Do not run multiple servers against the same research_runs directory. The queue coordinates with this server's GPU trainer, not unrelated GPU applications. Results remain on disk and the selector lists the latest 60 studies.
+
+The agent uses validation diagnostics, controlled changes and Optuna's seeded TPE sampler. It never executes free-form model output. Each run starts from a baseline and tests one targeted change. CPU candidates vary scaling and k, C or variance smoothing. Trees vary depth. GPU candidates vary learning rate and batch size with fixed epochs, network and optimizer. A failed baseline ends the study. Failed later trials are recorded. Duplicate proposals are skipped. Trials stop at the budget, four consecutive non-improvements, or exhaustion of proposals. The earliest validation winner is kept on ties. CPU budgets are 2–16 trials. GPU budgets are 2–8 trials and 1–10 epochs per trial.
+
+Optional memory retrieves a previous distinct validation configuration with matching dataset, model, split seed, optimizer and epoch budget. It must compete again. It does not reuse prior test scores to select candidates. Studies on an already examined split are exploratory, including the same-seed replay. Do not treat these as independent confirmations.
+
+CPU studies create a separate stratified 80/20 split and choose configurations by mean five-fold accuracy on the training portion. In each fold the scaler fits only training examples. GPU studies use Phase 4 splits and select each checkpoint by validation loss. The agent saves selection.json before scoring the baseline and frozen winner on the test set. It reports negative differences unchanged. A tuned score is not a paper reproduction. Use Search & reproduce for the original protocol.
+
+Choose Download report & replay files. Extract the ZIP and read report.md. Run python research_worker.py --evaluate after installing the exported dependencies to reproduce the selected score. GPU replay requires compatible PyTorch and CUDA. The included examples use Wine and MNIST. The source ZIP excludes local dependency folders, caches and non-example jobs.
+
+## Phase 8 · Search and reproduce
+
+On this machine the models and Python dependencies have already been installed in the project. On a new installation, use Python 3.12 and run Setup-Retrieval.cmd once, then Start.cmd. The setup downloads two pinned model snapshots (about 225 MB of weights) and Python dependencies. The app archive excludes models, caches, Ollama and local job logs. CPU inference is supported, with faster execution on compatible CUDA-enabled PyTorch.
+
+Open http://127.0.0.1:5186/#reproduce and choose the published example, upload a text PDF, or paste a methods paragraph. Find evidence ranks local document passages for a question. Run reproduction retrieves passages for two fixed experiment queries, extracts settings with a bounded parser, generates standalone Python, runs it and compares nine outputs against the built-in runner. Only approved templates are executable. Unsupported cases require review. Inspect evidence, settings and assumptions before interpreting a match. Detection of incomplete or ambiguous prose is heuristic. Free-form Python, arbitrary architectures and arbitrary datasets are outside this automatic path.
+
+The published example downloads the [COFI paper](https://www.cs.bilkent.edu.tr/~guvenir/publications/CSAIJ_29_3_263.pdf#page=16) with a fixed checksum. The table reader recognizes an explicit 1-NN label, paired accuracy/memory columns, a leave-one-out caption and supported rows. Raw features and Euclidean distance are assumptions. Standardization is reported separately. The reported scores are extracted from the PDF. The script check tests consistency between two local implementations, not methodological identity with the paper.
+
+Open http://127.0.0.1:5186/#retrieval for the saved results. The lexical baseline is unchanged from Phase 7. Dense retrieval uses normalized BGE-small-en-v1.5 CLS embeddings. Hybrid search fuses lexical and dense ranks with reciprocal rank fusion (k=10). The MS MARCO MiniLM-L6-v2 cross-encoder reranks the top 20, retaining five. Inputs are limited to 384 tokens. Paper explorer includes these additional methods in the question dropdown for method selection.
+
+Run python verify_semantic.py for an offline consistency check. Run python semantic.py for a fresh retrieval benchmark on the frozen Phase 7 sample, then python compare_rerank.py for the optional paired comparison using the same installed Ollama Qwen2.5 14B digest as Phase 7. These commands replace files in semantic_run. The live search interface uses MiniLM, while the separate benchmark also measures Qwen selection from the top five. Results on QASPER development data are retrieval measurements only, not a general success rate for reproducing papers.
+
+## Phase 7 · Paper evaluation
+
+Select Papers or open http://127.0.0.1:5186/#papers. Two studies are included. The 60-paper pilot overlaps the expanded 276-paper comparison. Their results should not be pooled. The independent Phase 6 benchmark is still available under Benchmarks.
+
+New study always scans the QASPER v0.3 development set. Choose retrieval only, one local model or both models. Select the paired cohort size (60, 120 or all eligible papers). The first run or passage inspection downloads approximately 11 MB of public QASPER data from the Allen Institute S3 distribution and checks its SHA-256. The archive is cached locally in .corpus and is excluded from the source download. Evidence inspection requires this cache. The bundled metrics and exports work offline.
+
+The two local Ollama tags are qwen2.5:14b and qwen3-coder:30b. Install the chosen tags in Ollama before starting. No model downloads are triggered by this app. Individual failures count as misses. A missing selected model stops the study. Close the panel to continue in the background. Keep the server running. Stop after the current paper with Cancel. Study files persist in studies. The selector lists up to 20 recent runs.
+
+See [Dasigi et al. (2021)](https://aclanthology.org/2021.naacl-main.365/) for the QASPER dataset. This benchmark uses its human annotations and a custom evidence retrieval metric. It excludes questions without a matched body paragraph and does not evaluate figure interpretation, answer generation or end-to-end replication. Model input is limited to five shortlisted passages. The selected question is fixed by a hash of its ID for each eligible paper. Use the Paper explorer to compare the first choice against human evidence. Section-aware search adds headings to the word and word-pair ranking. The prompt, model digests, filter rules, ranks and bootstrap settings accompany the export.
+
+Export study downloads a ZIP with JSON, CSV, a verifier and the study guide. Extract it and run python verify_study.py to check point estimates and paired cohort selection from stored rankings. Source documents are excluded. The verifier checks internal consistency. Use New study to rerun retrieval and model calls.
+
+## Research benchmarks
+
+Open Benchmarks and choose Run benchmark. The optional Qwen evaluation uses the installed model. Missing or failed AI responses receive zero credit, with errors included in the report. Each run has fixed settings. Keep the local server running. You can close the panel and return later. The last 20 reports appear in the selector. Files remain under benchmarks until removed locally.
+
+Download data & verifier exports CSV tables, raw settings, metrics, fold assignments, predictions and a standard-library verification script. Extract the ZIP and run `python verify_benchmark.py`. This recomputes accuracy, macro F1, baseline predictions and mean scores from the export. For a new training run, use the app. The clean app ZIP excludes benchmark history and local model weights.
+
+The suite compares raw 1-NN against two published leave-one-out results in [Table 1](https://www.cs.bilkent.edu.tr/~guvenir/publications/CSAIJ_29_3_263.pdf#page=16). The separate classifier suite compares four fixed classifiers and a majority baseline over four equally weighted datasets, five folds and three seeds. Generated Python checks cover four configurations. The extraction benchmark contains six synthetic passages. It measures parser behavior on a development set, not full-paper reproduction or real-world generalization. The suite does not benchmark GPU training speed or the investigation agents.
+
+## Investigate a discrepancy
+
+Choose **Investigate discrepancy** below a CPU report, or **GPU training → Investigate GPU run** on a completed run. Confirm the comparison accuracy in percent. Leave it blank on GPU for a run audit. Only compare results using the same dataset, split and metric.
+
+The CPU path replays validated settings and compares input fingerprints, scaling and confusion counts. Randomized runs use the original seed and two consecutive seeds modulo 2^32. That sensitivity check is descriptive. Raw 1-NN leave-one-out runs on Iris and Wine also check for equal-distance neighbors with conflicting labels. The GPU path reads saved history, compares the checkpoint digest and reports validation and test measurements. It does not retrain or evaluate weights again.
+
+The protocol auditor, sensitivity analyst and error analyst each select evidence and ask a follow-up question. The review lead considers their suggestions and selects a check. These are separate calls to the same local Qwen2.5 14B model, not independent models. Questions can be incomplete or mistaken. The runner computes numerical results and defines the available checks. Missing or invalid model responses use rules and are labeled. No review runs model-generated code.
+
+Open **Investigations** to revisit the latest 20 reports on this browser and port. Clear these separately from run history. Export report JSON includes measurements, versions, settings, role outputs and evidence IDs. The source ZIP excludes browser history, checkpoints and datasets. CPU history from older ports remains on the original port. Existing GPU folders in the same installation remain accessible.
+
+## GPU training and execution
+
+Open GPU training to start a CUDA run. The worker requires a CUDA-enabled PyTorch build compatible with the local NVIDIA driver and GPU. The launcher leaves existing PyTorch installations unchanged. Check availability with `python -c "import torch; print(torch.cuda.is_available())"`. Use a Python environment with PyTorch, NumPy and scikit-learn. The first MNIST run downloads approximately 12 MB from the OSSCI mirror to .mnist and verifies SHA-256 checksums. The 8×8 Digits option uses the local scikit-learn dataset.
+
+Choose the fixed CNN (two 3×3 convolution and pooling stages followed by a 64-unit hidden layer) or MLP (128 hidden units). Both use ReLU and cross-entropy. Choose Adam, AdamW or SGD, learning rate, seed, batch size and up to 50 epochs. For recognized CNN and MLP experiments on MNIST or Digits, Review GPU settings suggests values from the paper. Verify the architecture and inferred settings. These models are baselines. Arbitrary Python from a paper or model draft is never run by this worker.
+
+The GPU runner uses the standard MNIST train/test split or a stratified 80/20 Digits split. Ten percent of the training pool is reserved for validation. Pixels are divided by 255 or 16 respectively. The checkpoint with minimum validation loss is reloaded to evaluate test accuracy, macro F1 and the confusion matrix. Seeds help repeatability but do not guarantee identical training across systems.
+
+The modal can be closed while a run progresses. Keep the local server running. Cancellation is checked between batches. GPU history shows the latest 20 jobs. Files persist locally under runs, separately from CPU history. Download a completed run to get best.pt, config.json, status.json and train_gpu.py. In the extracted folder run `python train_gpu.py --evaluate` to retest the saved checkpoint. Training again in that folder overwrites its outputs, so use a copy. The source archive excludes training data and local jobs.
+
+## Generate Python
+
+**Standalone experiments.** Load an example or select Review in workspace after analysis. Check each field, then choose Generate Python project. The generator composes a standalone scikit-learn script from reviewed components. The ZIP includes source, pinned dependencies, instructions and a manifest. Neither Ollama nor the original paper is needed to run it. Only validated settings enter this program.
+
+**Run & verify.** The server regenerates the source and runs it in a separate Python process with a temporary working directory. It compares nine outputs with the built-in runner, including pooled predictions summarized by the confusion matrix and error indices. The reference and script use the same library. Agreement checks implementation consistency only. Save verification JSON for a record of the comparison and source digest. Verification needs packages installed in the active Python environment, since isolated mode ignores user-site packages.
+
+**AI drafts.** Choose Draft Python with Qwen on a paper analysis card. The model receives extracted method and experiment information. ReplicaAI checks Python syntax and requests one revision if needed. The draft is not run or installed. Review all operations, dependencies, tensor dimensions, assumptions and methodology before using any generated code. The example data in a draft is for shape checks only. A syntax check does not establish correctness or safety.
+
+## Analyze a paper
+
+Start Ollama with the local `qwen2.5:14b` model. On a new machine, install Ollama and run `ollama pull qwen2.5:14b` first. The model is separate from this archive. No cloud inference or API key is used. ReplicaAI contacts Ollama only on 127.0.0.1 port 11434.
+
+1. Choose **Analyze paper** and upload a trusted text PDF (12 MB and 60 pages maximum) or paste a passage. Pasted text takes priority. Quick scan uses the original rule-based parser if you prefer to work without Ollama.
+2. Review the method, mathematics, training details, possible issues and up to three experiments. Source passages are matched against normalized text by page. A matching passage or number alone cannot prove the model attributed it correctly. Verify each claim, including any claim about missing details.
+3. Choose **Export analysis JSON** to retain the full structured result. **Review in workspace** is available for supported experiments with evidence. Confirm settings, supply missing values and choose Run reproduction. No model-generated code runs.
+4. **View analysis** reopens the latest analysis on the page. Imported runs keep their analysis and excerpts in browser history. Clear saved runs under Run history. Unsaved analyses disappear on reload.
+
+Try this synthetic excerpt for a runnable example.
+
+> We classified the Iris dataset using a majority vote among the three nearest neighbors (KNN, k=3). Features were standardized within each training fold. We performed 5-fold cross-validation with seed 17. Classification accuracy was 96.00%.
+
+## Interpretation
+
+For longer papers ReplicaAI ranks text passages using methods and results keywords and analyzes up to 26,000 UTF-8 bytes with a smaller retry for incomplete responses. Partial coverage is indicated. PDF text extraction can lose table structure or mathematical symbols. There is no OCR. Re-analyze focused passages if a detail is missing. The model can misread values, infer unsupported settings or miss baselines. A paper about an unsupported architecture can still be analyzed.
+
+The first visit runs a curated [Trabelsi et al. baseline](https://www.lgi2a.univ-artois.fr/~lefevre/AISI%272015.pdf#page=7) using 1-NN on Iris with leave-one-out validation. Raw features are assumed. Only four bundled scikit-learn datasets and classifiers are executable. Folds and holdouts use stratified shuffling. Standardization is fitted within each training split. The scaling check reuses the same splits. Gaps are descriptive.
+
+Run `python -m unittest -v` for offline tests. A live check requires Ollama and the model. Use the excerpt above to verify suggested settings, then try [Attention Is All You Need](https://arxiv.org/abs/1706.03762) to check analysis-only behavior for translation.
+
+
+
+
+
+
+
