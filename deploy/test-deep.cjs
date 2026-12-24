@@ -26,3 +26,14 @@ const {plan}=require('../deep_paper.cjs')
 assert.throws(()=>plan('BERT on IMDB',[]))
 assert.throws(()=>plan('CNN on MNIST',[]))
 assert.equal(plan('PyTorch CNN on MNIST, Adam, lr=0.001, 3 epochs, batch size 64, seed 0.',[]).seed,0)
+const bert='PyTorch BERT-base-uncased on IMDB, LoRA rank 8, AdamW lr=3e-4, 2 epochs, batch size 8, seed 42.'
+assert.equal(plan(bert,['--tune']).trials,4)
+assert.equal(plan(bert,[]).rank,8)
+assert.throws(()=>plan(bert.replace('rank 8',''),[]))
+assert.throws(()=>plan(bert.replace('IMDB','MNIST'),[]))
+const vision=plan('PyTorch ViT-tiny on CIFAR-10, full fine-tuning, AdamW lr=3e-5, 1 epoch, batch size 16, seed 42. 2 trials.',[])
+assert.equal(vision.rank,0)
+assert.equal(vision.trials,2)
+const example=JSON.parse(fs.readFileSync('deep_examples.json','utf8'))[2]
+example.search.selected=1-example.search.selected
+assert.throws(()=>api.checkReport(example),/winner/)

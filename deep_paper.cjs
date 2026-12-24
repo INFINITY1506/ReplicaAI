@@ -14,12 +14,17 @@ function plan(text,args){
   const {config,issues}=api.infer(text)
   if(issues.length)throw Error(issues.join('. '))
   const required=['dataset','architecture','framework','epochs','optimizer','batch','lr','seed']
+  if(['BERT','ViT'].includes(config.architecture)){
+    required.push('checkpoint','adaptation','rank')
+    config.trials??=1
+    if(args.includes('--tune'))config.trials=4
+  }else if(args.includes('--tune'))throw Error('Search requires BERT or ViT')
   const missing=required.filter(key=>config[key]===undefined)
   if(missing.length)throw Error('Review missing settings in the lab: '+missing.join(', '))
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--run] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -27,7 +32,7 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')

@@ -1,10 +1,35 @@
-# ReplicaAI · Phase 15
+# ReplicaAI · Phase 16
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
 
+## Transformer fine-tuning and validation search
+
+Open **Deep learning lab → BERT + LoRA** or **ViT fine-tuning**. To use a paper, choose **Upload paper → Analyze paper → Prepare deep learning run**. Review the checkpoint, optimizer, adapter rank and training budget. Choose a GPU notebook or standalone trainer and import its `deep-result.json` in the lab. **View BERT pilot** and **View ViT pilot** show recorded runs without launching compute.
+
+| Family | Pretrained checkpoints | Compatible tasks |
+| --- | --- | --- |
+| BERT | google-bert/bert-base-uncased, google/bert_uncased_L-2_H-128_A-2 | Emotion, IMDB, AG News |
+| ViT | google/vit-base-patch16-224-in21k, WinKawaks/vit-tiny-patch16-224 | CIFAR-10, MNIST, Fashion-MNIST |
+
+The PyTorch transformer runner loads pinned Hugging Face revisions and safetensors weights. It initializes a classification head and fails if backbone layers are missing. It uses 128-token WordPiece sequences with attention masks for text and 224 × 224 RGB images with checkpoint normalization for vision. Full fine-tuning updates all weights. LoRA updates query and value projections and the classification head with rank 1–64, alpha twice the rank and dropout 0.05. Inspect model and dataset licenses before use.
+
+**Automatic search** uses one to four AdamW configurations. One skips search. For two or more, candidates use the requested learning rate and weight decay 0.01, half rate with zero decay, double rate with 0.01 and the original rate with zero decay, in that order. Every candidate starts from the same pretrained revision and seed. A stratified split reserves approximately 20% of training rows for validation. Highest validation accuracy wins, with lower loss then earlier candidate breaking ties. The winner is refit from the pretrained checkpoint on all selected training rows. Only this final fit is evaluated on the test set. Search plus refit can cost five times a single run. A pilot uses sampled rows and full source downloads. Reduce batch size if memory is limited.
+
+For unattended execution from the source directory, install a compatible PyTorch build in a Python 3.12 environment, then install the dependencies below. Node.js reads the selected methods passage through the shared parser. The command stops on ambiguous or missing required settings. The example uses a supported methods description.
+
+```sh
+python -m pip install pypdf datasets==4.4.1 huggingface-hub==0.36.2 "pillow>=11" numpy==2.2.5 transformers==4.57.3 peft==0.18.0 accelerate==1.12.0
+echo "PyTorch BERT-base-uncased on IMDB, LoRA rank 8, AdamW lr=3e-4, 2 epochs, batch size 8, seed 42." > methods.txt
+node deep_paper.cjs methods.txt --run --tune
+```
+
+Use a text PDF in place of the excerpt if appropriate. `--tune` requests all four trials. Without it the runner uses a detected trial count or one fit. Add `--full` only after checking the compute budget. For a downloaded transformer trainer run `python replica16.py --save-to new-weights` to keep the model or LoRA adapter and classification head. The notebook saves these in its weights directory. Preserve the report and the folder. For LoRA, reconstruct the classifier using the pinned base revision and target class count before loading the adapter with PEFT. SSH returns the report only.
+
+The [archived pilots](deep_examples.json) are one-epoch template benchmarks. Each selected from two trials on 2,048 training examples and evaluated on 512 test examples. They do not establish a paper reproduction. The parser recognizes specific phrases and cannot infer arbitrary transformer variants, custom training schedules or original splits.
+
 ## Deep learning on external hardware
 
-Open **Deep learning lab** on the demo or under **Research tools**. For paper-guided setup, choose **Upload paper → Analyze paper → Prepare deep learning run**. The reader recognizes model families, frameworks, dataset names, batch size, optimizer, learning rate, epochs, seed and accuracy. Review extracted settings, conflicts and defaults. Training uses fixed classification templates. Custom networks, generative tasks, pretrained checkpoints, augmentation and paper-specific pipelines require separate implementations.
+The following earlier templates also remain available. The reader recognizes model families, frameworks, dataset names, batch size, optimizer, learning rate, epochs, seed and accuracy. Review extracted settings, conflicts and defaults. Custom networks, generative tasks, augmentation and paper-specific pipelines require separate implementations.
 
 | Task | Hugging Face datasets | Templates |
 | --- | --- | --- |
