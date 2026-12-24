@@ -29,7 +29,7 @@ def protect(app, password, hosts, public_demo=False):
             return 'ok', 200
         if request.host.lower().split(':')[0] not in allowed:
             abort(403)
-        public = public_demo and request.endpoint in ('home', 'demo_run', 'demo_asset', 'demo_tool')
+        public = public_demo and request.endpoint in ('home', 'demo_run', 'demo_asset', 'demo_tool', 'demo_openml')
         auth = request.authorization
         if not public and not (auth and auth.type == 'basic' and auth.username == 'researcher'
                 and hmac.compare_digest((auth.password or '').encode(), password.encode())):

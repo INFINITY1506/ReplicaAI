@@ -1,11 +1,24 @@
-# ReplicaAI · Phase 13
+# ReplicaAI · Phase 14
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Discover a public dataset
+
+Choose **Upload paper → Try dataset discovery → Analyze paper → Download & reproduce** for a sample using Palmer penguins (OpenML 42585). The sample illustrates the workflow and makes no claim about a published score.
+
+For a real paper, upload a text PDF or paste the methods. ReplicaAI looks for OpenML IDs, dataset names, GitHub repository citations and public GitHub file links. No external search runs until you choose a lookup or download.
+
+- **Download & reproduce** retrieves an explicit dataset ID or file. **Search & reproduce** attempts an exact OpenML name match. Name-only runs are exploratory. Check version, license and preprocessing before drawing conclusions.
+- **Open data lab** lets you choose a citation, search by exact OpenML name, or paste a GitHub link. Select the intended version or repository file when there are multiple possibilities. Repository searches list up to 50 candidate files at the current commit. OpenML searches inspect up to 25 records. Search is heuristic and can miss aliases and multiword names.
+- The lab loads data into the browser and can run a supported supervised experiment when the settings are sufficiently explicit. Choose **Save dataset** to keep the exact input. The study JSON records its source, retrieval time, available version or revision and SHA-256. Direct branch URLs can change.
+- GitHub requests go directly from your browser. OpenML lookups use the browser first and can fall back to the ReplicaAI server using only the selected name or ID. Providers can see requests. Local files and paper text stay on your device. Do not enter private URLs or access tokens.
+
+Downloads support dense UTF-8 ARFF and the tabular formats below. Private sources, gated downloads, archives, sparse ARFF, arbitrary websites and repository code execution are unsupported. A paper may still need manual source selection or a local dataset.
 
 ## Reproduce a paper using its own data
 
 1. Choose **Upload paper**, add a text PDF or paste one experiment's methods, then select **Analyze paper → Open data lab**. You can also start with **Use your dataset → Try regression example**.
-2. Review the evidence and original artifact links. Supply a UTF-8 CSV, TSV, semicolon-delimited table, JSON record array or JSONL file with 4–50,000 rows, up to 200 columns, 1.5 million cells and 12 MB. The lab cannot recover unavailable data or establish its provenance.
+2. Review the evidence and original artifact links. Discover or supply a UTF-8 CSV, TSV, semicolon-delimited table, JSON record array, JSONL or dense ARFF file with 4–50,000 rows, up to 200 columns, 1.5 million cells and 12 MB. The lab cannot recover unavailable data or establish its provenance.
 3. Optionally check **Run automatically** before choosing the file. For a single recognized supervised experiment, specify the target, numeric scaling, seed, model, metric and split in the paper passage. For example, “Linear regression with raw features. Target column: yield. Chronological 80/20 split. Seed 42. RMSE was 0.” Check assumptions even after an automatic run. Pattern matching can miss negation, baselines, preprocessing and unstated settings. Defaults include inferred features and library estimator defaults.
 4. Review ambiguous mappings manually. Exclude identifiers and post-outcome data. Sort time series in advance. A predefined split needs train and test labels. Compare pooled predictions with fold means as appropriate. Clustering uses all rows. Silhouette uses at most 3,000 samples.
 5. Download the study JSON and Python runner. Save the original data alongside them. In a fresh Python 3.12 environment run the following commands with your input filename.

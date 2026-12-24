@@ -83,12 +83,14 @@ function inferStudy(text){
 }
 
 const lab13=(()=>{
+  let sources=[],controller
   let worker,active,sourcePaper,dataset,description,plan,recipe,output,epoch=0
   const css=addEl(document.head,'style')
   css.textContent='#study13 [hidden]{display:none!important}dialog:has(#study13){width:min(850px,96vw)}#study13 .demoActions{margin:15px 0}#study13 .source{margin:12px 0}#study13 label{display:block;margin:10px 0}#study13 .fields{gap:4px 16px}#study13 p{margin:10px 0}#study13 input[type=checkbox]{display:inline-block;width:auto;height:auto;margin:0 8px 0 0}#study13 input[type=file]{height:auto;padding:10px}#study13 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));max-height:195px;overflow:auto;background:#f7f8fd;padding:8px 14px;border-radius:10px}#study13 .columns label{margin:4px 0;overflow-wrap:anywhere}#study13 .pill{display:inline-block;margin-right:6px}#study13 .warn{color:#994810}#study13 details{margin:12px 0}#study13 summary{cursor:pointer;font-weight:600;color:#5142c3}#study13 .metric13{font-size:26px;font-weight:700;letter-spacing:-1px}#study13 .out13{display:flex;flex-wrap:wrap;gap:20px;padding:16px;background:#efefff;border-radius:12px}#study13 .out13 small{display:block}#study13 a{color:#5142c3;word-break:break-all}#study13 button:disabled{opacity:.55}'
   const el=addEl, button=action
   const base='/demo/assets/'
   function stop(){
+    controller?.abort();controller=null
     epoch++;worker?.terminate();worker=null
     if(active)active.reject(Error('Canceled.'))
     active=null
@@ -112,7 +114,7 @@ const lab13=(()=>{
   }
   const newPanel=title=>{
     const root=panel(title);root.id='study13'
-    el(root,'small','PHASE 13   /   LOCAL DATA LAB','accent')
+    el(root,'small','PHASE 14   /   DATASET DISCOVERY','accent')
     return root
   }
   function field(root,label,value,type='text'){
@@ -134,15 +136,17 @@ const lab13=(()=>{
   const error=(out,e)=>{out.className='warn';out.textContent=e.message}
   const short=n=>Number(n.toPrecision(6)).toString()
   function reset(){
+    sources=[]
     stop();sourcePaper=dataset=description=plan=recipe=output=null
   }
-  function fromPaper(doc,section){
+  function fromPaper(doc,section,download){
     reset()
     sourcePaper=doc?.name||'Manual configuration'
     plan=inferStudy(section?.text||doc?.all||'')
-    open()
+    sources=discovery14.detect(doc?.all||'')
+    open(download)
   }
-  function open(){
+  function open(download){
     if(!plan){fromPaper(paper);return}
     if(active){
       const root=newPanel('Experiment in progress')
@@ -152,7 +156,7 @@ const lab13=(()=>{
     }
     if(output){results();return}
     if(description&&worker){configure();return}
-    const root=newPanel('Reproduce with your data')
+    const root=newPanel('Find a dataset')
     el(root,'h3',sourcePaper)
     const tags=el(root,'div')
     for(const v of [...plan.tasks,...plan.models,plan.split,...plan.metrics].filter(Boolean))el(tags,'span',v,'pill')
@@ -167,11 +171,20 @@ const lab13=(()=>{
     }
     if(!plan.urls.length)el(evidence,'p','No dataset or repository links detected. Supply the original data below.')
     button(toolbar(evidence),'Export study plan',()=>saveJSON('paper-plan.json',{sourcePaper,plan,status:'Not executed'}))
-    el(root,'p','Choose the original dataset with headers. Files stay on your device. The first run loads about 37 MB of Python libraries. UTF-8 · 12 MB · up to 50,000 rows.')
-    const auto=check(root,'Run automatically on an unambiguous match using inferred features and library defaults',false)
-    const data=field(root,'Dataset · CSV, TSV, JSON or JSONL','','file')
-    data.accept='.csv,.tsv,.json,.jsonl,.ndjson,.txt'
-    const format=choose(root,'Format',['Auto','CSV','TSV','Semicolon','JSON','JSONL'],'Auto')
+    el(root,'p','Files stay on your device. First run loads about 37 MB of Python libraries. UTF-8 · 12 MB · up to 50,000 rows.')
+    const auto=check(root,'Run automatically on an unambiguous match using inferred features and library defaults',!!download)
+    const box=el(root,'div','','source')
+    el(box,'strong','Public dataset discovery')
+    el(box,'p','Choose a citation or search by exact OpenML name, ID or GitHub URL. GitHub receives direct requests. OpenML lookups may pass through ReplicaAI if blocked by the browser. Check the source, license and version before use.')
+    const choices=el(box,'div')
+    const query=field(box,'OpenML name, ID or GitHub link','')
+    query.placeholder='penguins, 42585 or https://github.com/…'
+    const look=toolbar(box)
+    button(look,'Find dataset',()=>resolve(discovery14.parse(query.value)))
+    const matches=el(box,'div')
+    const data=field(root,'Or choose a local dataset','','file')
+    data.accept='.csv,.tsv,.json,.jsonl,.ndjson,.txt,.arff'
+    const format=choose(root,'Format',['Auto','CSV','TSV','Semicolon','JSON','JSONL','ARFF'],'Auto')
     const status=el(root,'p')
     status.role='status'
     const row=toolbar(root)
@@ -179,27 +192,74 @@ const lab13=(()=>{
     button(row,'Try regression example',async()=>{
       fromExample()
     })
-    const cancel=button(row,'Cancel loading',()=>{reset();open()})
+    const cancel=button(row,'Cancel loading',()=>{stop();open()})
     cancel.hidden=true
-    async function inspect(file,fmt){
+    function busy(value){
+      data.disabled=format.disabled=auto.disabled=value;cancel.hidden=!value
+      root.querySelectorAll('button').forEach(b=>{if(b!==cancel)b.disabled=value})
+    }
+    function list(parent,items){
+      parent.replaceChildren()
+      for(const ref of items){
+        const row=toolbar(parent)
+        const b=button(row,['id','file'].includes(ref.type)?'Download':'Search',()=>resolve(ref),'primary')
+        b.setAttribute('aria-label',b.textContent+' '+ref.label)
+        el(row,'span',ref.label).style.overflowWrap='anywhere'
+      }
+    }
+    async function resolve(ref){
+      if(!ref)return error(status,Error('Enter an exact OpenML name, a numeric dataset ID or a supported public GitHub URL without query parameters.'))
+      const token=epoch,op=new AbortController()
+      controller=op
+      const timer=setTimeout(()=>op.abort(),30000)
+      busy(true);status.className='note';status.textContent='Looking up '+ref.label+'…'
+      try{
+        if(['repo','name'].includes(ref.type)){
+          matches.replaceChildren()
+          const items=await discovery14.search(ref,op.signal)
+          if(token!==epoch)return
+          if(auto.checked&&items.length===1&&items[0].unique){
+            clearTimeout(timer)
+            await resolve(items[0])
+            return
+          }
+          el(matches,'p',items.length?'Select the matching version or data file. Results are limited to 25 OpenML records or 50 GitHub files.':'No supported public files found. Try a different name or link.')
+          list(matches,items);status.textContent=''
+        }else{
+          status.textContent='Downloading '+ref.label+'…'
+          const {file,src}=await discovery14.download(ref,op.signal)
+          if(token!==epoch)return
+          clearTimeout(timer)
+          await inspect(file,src.format,src)
+        }
+      }catch(e){
+        if(token===epoch)error(status,Error((op.signal.aborted?'Download timed out.':e.message)+' Try another source or a local file.'))
+      }finally{
+        clearTimeout(timer)
+        if(token===epoch){controller=null;busy(false)}
+      }
+    }
+    list(choices,sources)
+    if(['id','file','name'].includes(download?.type))resolve(download)
+    async function inspect(file,fmt,src){
       if(file.size>12582912)return error(status,Error('File exceeds 12 MB.'))
       const token=epoch
-      data.disabled=format.disabled=true;cancel.hidden=false
+      busy(true)
       status.textContent='Reading data locally…'
       try{
         const bytes=await file.arrayBuffer()
         if(token!==epoch)return
         const meta=await call({file:bytes,inspect:true,config:{format:fmt}},status)
-        description=meta;dataset={name:file.name,format:fmt,example:sourcePaper==='Synthetic linear regression tutorial'?file:null}
+        description=meta;dataset={name:file.name,format:fmt,src,file:src||sourcePaper==='Synthetic linear regression tutorial'?file:null}
         if(root.isConnected&&modal.open)configure(auto.checked)
       }catch(e){error(status,e)}
-      finally{data.disabled=format.disabled=false;cancel.hidden=true;data.value=''}
+      finally{busy(false);data.value=''}
     }
     data.onchange=()=>{
       const file=data.files[0]
       if(!file)return
       const ext=file.name.toLowerCase().split('.').pop()
-      const fmt=format.value==='Auto'?({tsv:'tsv',json:'json',jsonl:'jsonl',ndjson:'jsonl'}[ext]||'csv'):format.value.toLowerCase()
+      const fmt=format.value==='Auto'?({arff:'arff',tsv:'tsv',json:'json',jsonl:'jsonl',ndjson:'jsonl'}[ext]||'csv'):format.value.toLowerCase()
       inspect(file,fmt)
     }
     function fromExample(){
@@ -212,10 +272,22 @@ const lab13=(()=>{
       inspect(file,'csv')
     }
   }
+  function attribution(root){
+    const src=dataset.src
+    if(!src)return
+    const box=el(root,'div','','note')
+    el(box,'strong',src.label)
+    el(box,'p','License · '+(src.license||'Check repository terms')+' · '+src.bytes.toLocaleString()+' bytes · '+src.retrieved.slice(0,10))
+    const a=el(box,'a','View source')
+    a.href=src.type==='id'?'https://www.openml.org/d/'+src.id:src.url
+    a.target='_blank';a.rel='noreferrer noopener'
+    button(toolbar(box),'Save dataset',()=>saveCode(dataset.name,dataset.file))
+  }
   function configure(auto=false){
     const root=newPanel('Review & run')
     const d=description,p=plan,names=d.columns.map(c=>c.name)
     el(root,'h3',dataset.name+' · '+d.rows.toLocaleString()+' rows · '+names.length+' columns')
+    attribution(root)
     const notes=el(root,'details')
     el(notes,'summary','Detected settings and assumptions')
     el(notes,'p',sourcePaper)
@@ -227,7 +299,7 @@ const lab13=(()=>{
     const task=choose(fields,'Task',['',...Object.keys(d.models)],inferredTask)
     const model=choose(fields,'Estimator',[]),metric=choose(fields,'Evaluation metric',[])
     const findColumn=w=>names.find(x=>x.toLowerCase()===String(w||'').toLowerCase())
-    const probable=findColumn(p.target)||only(names.filter(x=>/^(target|label|outcome|class|response|y)$/i.test(x)))
+    const probable=findColumn(p.target)||findColumn(dataset.src?.target)||only(names.filter(x=>/^(target|label|outcome|class|response|y)$/i.test(x)))
     const target=choose(fields,'Target column',['',...names],probable)
     const reference=field(fields,'Paper score · use 0.95 for 95%',p.reference,'number')
     reference.step='any'
@@ -341,7 +413,7 @@ const lab13=(()=>{
     if(auto){
       const ready=only(p.tasks)&&model.value&&metric.value&&p.scale&&p.seed!=null&&!p.conflicts.length&&
         names.filter(n=>/^(target|label|outcome|class|response|y)$/i.test(n)&&n!==target.value).length===0&&
-        findColumn(p.target)&&!text.value&&group.disabled&&
+        findColumn(p.target)&&(!dataset.src?.target||findColumn(dataset.src.target)===target.value)&&!text.value&&group.disabled&&
         (['Holdout','Chronological'].includes(p.split)&&p.testPercent||p.split==='Cross-validation'&&p.folds||p.split==='Leave one out')&&
         !names.some(n=>/^(split|group|fold|partition|patient_id|subject_id)$/i.test(n))
       if(ready)run.click()
@@ -353,12 +425,13 @@ const lab13=(()=>{
     const r=output,c=recipe
     el(root,'h3',c.model+' · '+c.metric)
     el(root,'p',sourcePaper+' · '+dataset.name)
+    attribution(root)
     const box=el(root,'div','','out13')
     for(const [k,v] of [['Measured',short(r.score)],['Reference',c.reference==null?'—':short(c.reference)],['Difference',r.gap==null?'—':short(r.gap)],['Scored rows',r.tested+' / '+r.rows]]){
       const col=el(box,'div');el(col,'small',k);el(col,'div',v,'metric13')
     }
     el(root,'p',c.task+' · '+c.split+' · '+c.features.length+' features · '+c.scale+' · seed '+c.seed)
-    const mismatch=!plan.models.includes(c.model)||!plan.metrics.includes(c.metric)||!plan.tasks.includes(c.task)||
+    const mismatch=dataset.src?.query||!plan.models.includes(c.model)||!plan.metrics.includes(c.metric)||!plan.tasks.includes(c.task)||
       plan.models.length!==1||plan.tasks.length!==1||plan.metrics.length!==1||
       (plan.target||'').toLowerCase()!==c.target.toLowerCase()||(plan.folds&&plan.folds!==c.folds)||
       (plan.testPercent&&plan.testPercent!==c.testPercent)||plan.stratify!==c.stratify||
@@ -378,10 +451,10 @@ const lab13=(()=>{
     el(details,'p','Save both files beside your dataset. Install the dependencies listed in replay.py and run python replay.py study.json data.csv using your filename in place of data.csv. The script checks the file fingerprint before training.')
     el(details,'p','The report contains paper excerpts, links, predictions, class labels, column names and row indices. Review before sharing.')
     const row=toolbar(root)
-    if(dataset.example)button(row,'Download example CSV',()=>{
-      const a=document.createElement('a');a.href=URL.createObjectURL(dataset.example);a.download=dataset.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+    if(dataset.file&&!dataset.src)button(row,'Download example CSV',()=>{
+      const a=document.createElement('a');a.href=URL.createObjectURL(dataset.file);a.download=dataset.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
     })
-    button(row,'Download study JSON',()=>saveJSON('study.json',{sourcePaper,dataset:dataset.name,config:c,result:r,detected:plan}),'primary')
+    button(row,'Download study JSON',()=>saveJSON('study.json',{sourcePaper,dataset:dataset.name,source:dataset.src,config:c,result:r,detected:plan}),'primary')
     const link=el(row,'a','Download replay.py');link.href=base+'replay.py';link.download='replay.py'
     button(row,'Edit & rerun',()=>{output=null;configure()})
     button(row,'Clear data',()=>{reset();modal.close()},'link')

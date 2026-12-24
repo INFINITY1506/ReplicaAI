@@ -77,6 +77,7 @@ def home():
         return html.replace('</html>', '<script src="/demo/assets/tools.js"></script>'
                             '<script src="/demo/assets/code.js"></script>'
                             '<script src="/demo/assets/investigate.js"></script>'
+                            '<script src="/demo/assets/datasets.js"></script>'
                             '<script src="/demo/assets/lab.js"></script></html>')
     return workspace()
 

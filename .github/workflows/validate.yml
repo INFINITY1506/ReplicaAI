@@ -20,6 +20,7 @@ jobs:
       - run: python audit_release.py
       - run: python -m unittest -v
       - run: node deploy/test-lab.cjs
+      - run: node deploy/test-datasets.cjs
 
   container:
     runs-on: ubuntu-latest

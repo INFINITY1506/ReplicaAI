@@ -112,6 +112,7 @@ function paperInput(){
     finally{start.disabled=false}
   },'primary')
   action(row,'Use sample text',()=>{text.value=text.placeholder})
+  action(row,'Try dataset discovery',()=>{text.value='Palmer penguins dataset (OpenML ID 42585). Random forest classification with 30 trees. Target column: species. Raw features. Stratified 80/20 split. Seed 42. Accuracy.'})
 }
 function detectPaper(text){
   const t=text.replace(/\s+/g,' ').toLowerCase(),f={},warnings=[]
@@ -156,7 +157,17 @@ function reviewPaper(section=null,proposal=null){
   const custom=addEl(root,'div','','note')
   addEl(custom,'strong','Use the paper’s dataset')
   addEl(custom,'p',[...study.tasks,...study.models,study.split,...study.metrics].filter(Boolean).join(' · ')||'Review the method and supply data to configure an experiment.')
-  action(toolbar(custom),'Open data lab',()=>lab13.fromPaper(doc,section),'primary')
+  const refs=discovery14.detect(doc.all)
+  const direct=refs.filter(r=>r.type==='id'||r.type==='file')
+  const launch=toolbar(custom)
+  if(direct.length===1&&!refs.some(r=>r.type==='repo')){
+    addEl(custom,'p','Download from '+direct[0].label+' and run if settings match. OpenML lookups may pass through ReplicaAI. Verify the license before use.')
+    action(launch,'Download & reproduce',()=>lab13.fromPaper(doc,section,direct[0]),'primary')
+  }else if(refs.length===1&&refs[0].type==='name'){
+    addEl(custom,'p','Look up “'+refs[0].name+'” on OpenML via browser or ReplicaAI. A single exact name match can run as an exploratory experiment. Verify the license and version.')
+    action(launch,'Search & reproduce',()=>lab13.fromPaper(doc,section,refs[0]),'primary')
+  }else addEl(custom,'p',refs.length?refs.length+' dataset references found. Select a source in the data lab.':'Search OpenML or use a GitHub data link in the lab.')
+  action(launch,'Open data lab',()=>lab13.fromPaper(doc,section),'primary')
   addEl(root,'p','For the included datasets, use the quick setup below. A substitute dataset or method is an exploratory run.')
   function apply(run){
     const config={title:doc.name,sample:false,...f,notes:'Paper settings · Review extracted values. '+(missing.length?'Check '+missing.join(', ')+'. Raw scaling, seed 42 and the model parameter may be defaults.':'Check against the paper before interpreting the gap.')}

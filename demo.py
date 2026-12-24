@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js', 'train_gpu.py')}
 ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
 ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
-ASSETS.update({name:ROOT/name for name in ('lab.js','lab-worker.js','replay.py')})
+ASSETS.update({name:ROOT/name for name in ('datasets.js','lab.js','lab-worker.js','replay.py')})
 RUNTIME = ROOT / 'runtime13'
 ASSETS.update({file.name:file for file in RUNTIME.glob('*') if file.suffix in
                ('.js','.json','.whl','.zip','.wasm') and file.is_file()})
@@ -48,6 +48,11 @@ FIELDS = ('dataset', 'model', 'protocol', 'scale', 'param', 'seed', 'target')
 def install(app, experiment, cpu_lock):
     gate = Lock()
     next_run = 0.0
+
+    @app.get('/demo/openml/<kind>/<key>')
+    def demo_openml(kind,key):
+        import openml_data
+        return openml_data.serve(kind,key)
 
     @app.get('/demo/assets/<name>')
     def demo_asset(name):

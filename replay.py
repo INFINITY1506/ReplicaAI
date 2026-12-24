@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import sys
 import warnings
 from pathlib import Path
@@ -56,11 +57,45 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def dense_arff(text):
+    names,rows,nominal=[],[],[]
+    started=False
+    for line in text.splitlines():
+        line=line.strip()
+        if not line or line.startswith('%'):
+            continue
+        if not started:
+            if line.lower()=='@data':
+                started=True
+                continue
+            if line.lower().startswith('@relation '):
+                continue
+            match=re.fullmatch(r"""@attribute\s+("[^"]+"|'[^']+'|[^\s'"]+)\s+(.+)""",line,re.I)
+            require(match and len(names)<200,'Unsupported ARFF header or too many attributes.')
+            key,kind=match.groups()
+            names.append(key.strip("'\""))
+            if kind.startswith('{') and kind.endswith('}'):
+                nominal.append(names[-1])
+            else:
+                require(kind.lower() in ('numeric','integer','real','string'),'Unsupported ARFF attribute type.')
+            continue
+        require(not line.startswith('{'),'Sparse ARFF is unsupported. Choose dense tabular data.')
+        quote="'" if re.search(r"(?:^|,)\s*'",line) and '"' not in line else '"'
+        row=next(csv.reader([line],skipinitialspace=True,quotechar=quote,strict=True))
+        require(len(row)==len(names) and len(rows)<50000 and (len(rows)+1)*len(names)<=1500000,
+                'ARFF row width or dataset size exceeds the supported limits.')
+        rows.append(['' if v.strip()=='?' else v for v in row])
+    return names,rows,nominal
+
+
 def read(raw, config):
     require(0 < len(raw) <= 12*1024*1024, 'Choose a nonempty UTF-8 dataset up to 12 MB.')
     text = raw.decode('utf-8-sig')
     fmt = config['format']
-    if fmt in ('json','jsonl'):
+    nominal=[]
+    if fmt=='arff':
+        names,rows,nominal=dense_arff(text)
+    elif fmt in ('json','jsonl'):
         records = json.loads(text) if fmt=='json' else [json.loads(s) for s in text.splitlines() if s.strip()]
         require(isinstance(records,list) and records and all(isinstance(x,dict) for x in records),
                 'Use a JSON array of records or one JSON object per line.')
@@ -81,7 +116,7 @@ def read(raw, config):
     require(4<=len(rows)<=50000,'Use 4 to 50,000 data rows.')
     require(all(not isinstance(x,(list,dict)) for row in rows for x in row),'Flatten nested JSON fields first.')
     table = np.array([['' if x is None else str(x).strip() for x in row] for row in rows],dtype=object)
-    return names, table
+    return names, table, nominal
 
 
 def numeric(column):
@@ -93,9 +128,9 @@ def numeric(column):
 
 
 def describe(raw, config):
-    names,table=read(raw,config)
+    names,table,nominal=read(raw,config)
     return dict(rows=len(table),sha256=hashlib.sha256(raw).hexdigest(),models={k:list(v) for k,v in MODELS.items()},
-        metrics=METRICS,columns=[dict(name=name,numeric=numeric(col),unique=len(set(col)),missing=int(sum(col=='')))
+        metrics=METRICS,columns=[dict(name=name,numeric=name not in nominal and numeric(col),unique=len(set(col)),missing=int(sum(col=='')))
                                for name,col in zip(names,table.T)])
 
 
@@ -165,7 +200,7 @@ def score(metric,y,pred,prob=None):
 def run(raw,c):
     digest=hashlib.sha256(raw).hexdigest()
     require(c['sha256']==digest,'Dataset fingerprint differs from the study manifest.')
-    names,table=read(raw,c)
+    names,table,nominal=read(raw,c)
     task,metric=c['task'],c['metric']
     require(metric in METRICS[task],'Metric and task disagree.')
     require(type(c['seed']) is int and 0<=c['seed']<2**32,'Use a valid seed.')
@@ -189,7 +224,7 @@ def run(raw,c):
         col=x[:,i]
         if name==c.get('textColumn'):
             transforms.append(('text',TfidfVectorizer(max_features=3000,sublinear_tf=True),i))
-        elif name not in c.get('categorical',[]) and numeric(col):
+        elif name not in nominal and name not in c.get('categorical',[]) and numeric(col):
             num.append(i)
             x[:,i]=[float(v) if v else np.nan for v in col]
         else:

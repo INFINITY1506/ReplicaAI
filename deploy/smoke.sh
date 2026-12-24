@@ -39,7 +39,8 @@ demo=$(curl -fsS -H "$host" "$url/")
 grep -q 'data-demo' <<< "$demo"
 grep -q '/demo/assets/tools.js' <<< "$demo"
 grep -q '/demo/assets/lab.js' <<< "$demo"
-for asset in lab.js lab-worker.js replay.py pyodide.asm.wasm; do
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "$host" "$url/demo/openml/id/invalid")" = 400
+for asset in datasets.js lab.js lab-worker.js replay.py pyodide.asm.wasm; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done
 curl -fsS -H "$host" "$url/demo/assets/pdf.worker.mjs" -o /dev/null
