@@ -1,0 +1,2 @@
+-r requirements-validation.txt
+waitress==3.0.2

@@ -1,0 +1,14 @@
+**
+!/*.py
+!/*.js
+!/index.html
+!/requirements-production.txt
+!/requirements-validation.txt
+!semantic_run/results.json
+!semantic_run/qwen.json
+!discoveries/test-lock.json
+!discoveries/e1000000000000000000000000000001/*.json
+!discoveries/289c5ecdf74a442cbd608ee77f73c9d6/*.json
+!studies/qasper60/*.json
+!studies/a7000000000000000000000000000276/*.json
+test_*.py

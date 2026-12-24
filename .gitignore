@@ -15,6 +15,7 @@ __pycache__/
 benchmarks/
 research_runs/
 gpu_runs/
+runs/
 studies/*
 !studies/qasper60/
 !studies/a7000000000000000000000000000276/

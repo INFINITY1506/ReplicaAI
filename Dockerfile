@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 REPLICA_CONTAINER=1 \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HOME=/data
+WORKDIR /srv
+COPY requirements-validation.txt requirements-production.txt ./
+RUN pip install --no-cache-dir -r requirements-production.txt && pip check
+COPY *.py *.js index.html ./
+COPY semantic_run /srv/semantic_run/
+COPY studies /seed/studies/
+COPY discoveries /seed/discoveries/
+RUN for d in discoveries studies research_runs runs benchmarks .corpus .mnist; do ln -s /data/$d /srv/$d; done
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.getenv('PORT','8080')+'/readyz',timeout=3)"
+CMD ["python","-I","-c","import runpy; runpy.run_path('container_start.py')"]

@@ -62,6 +62,8 @@ def extract(text):
 
 @app.before_request
 def local():
+    if 'production_guard' in app.extensions:
+        return app.extensions['production_guard']()
     if request.host.split(':')[0] not in ('127.0.0.1','localhost'): abort(403)
     if request.method=='POST' and request.headers.get('X-Replica')!='1': abort(403)
 

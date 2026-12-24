@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+export REPLICA_PASSWORD="$(openssl rand -hex 32)"
+docker volume create replica-test >/dev/null
+trap 'docker rm -f replica-check >/dev/null 2>&1 || true; docker volume rm replica-test >/dev/null' EXIT
+url=http://127.0.0.1:18080
+auth="researcher:$REPLICA_PASSWORD"
+start() {
+  docker run -d --name replica-check -p 127.0.0.1:18080:8080 --mount source=replica-test,target=/data -e REPLICA_PASSWORD replicaai:test
+  curl -fsS --retry 15 --retry-delay 2 --retry-all-errors "$url/readyz" || { docker logs replica-check; exit 1; }
+  docker exec replica-check python -c 'import pathlib; assert pathlib.Path("/proc/1/status").read_text().split("Uid:")[1].split()[0]=="10001"'
+}
+start
+test "$(curl -s -o /dev/null -w '%{http_code}' "$url/")" = 401
+curl -fsS -u "$auth" "$url/" -o /dev/null
+curl -fsS -u "$auth" -H 'X-Replica: 1' -H 'Content-Type: application/json' -d '{"title":"restartcheck","body":"retained"}' "$url/discovery/library"
+docker rm -f replica-check
+start
+curl -fsS -u "$auth" "$url/discovery/library?q=restartcheck" | grep -q retained
+docker exec replica-check python audit_release.py
