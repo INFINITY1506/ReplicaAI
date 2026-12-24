@@ -1,6 +1,37 @@
-# ReplicaAI · Phase 14
+# ReplicaAI · Phase 15
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Deep learning on external hardware
+
+Open **Deep learning lab** on the demo or under **Research tools**. For paper-guided setup, choose **Upload paper → Analyze paper → Prepare deep learning run**. The reader recognizes model families, frameworks, dataset names, batch size, optimizer, learning rate, epochs, seed and accuracy. Review extracted settings, conflicts and defaults. Training uses fixed classification templates. Custom networks, generative tasks, pretrained checkpoints, augmentation and paper-specific pipelines require separate implementations.
+
+| Task | Hugging Face datasets | Templates |
+| --- | --- | --- |
+| Vision | ylecun/mnist, zalando-datasets/fashion_mnist, uoft-cs/cifar10 | CNN, MLP |
+| NLP | dair-ai/emotion, stanfordnlp/imdb, fancyzhx/ag_news | TextCNN, mean pooling |
+
+Both PyTorch and TensorFlow use public revision-pinned Parquet files loaded through Hugging Face Datasets. Review the linked license first. The pilot samples 2,048 training and 512 test rows after downloading both full files. Full runs use official train and test splits. Evaluation happens after the final epoch. Fixed seeds do not guarantee identical results across hardware or frameworks.
+
+**Execution options**
+
+For unattended runs from the checkout, install Node.js, Python 3.12, pypdf, datasets==4.4.1, huggingface-hub==0.36.2, Pillow, NumPy 2.2.5 and your chosen framework. Set REPLICA_PYTHON to your Python executable if needed. Supply a trusted text PDF or a plain-text methods excerpt. The command requires a recognized dataset, framework, model, optimizer, learning rate, batch size, seed and epoch count. It stops on missing required settings or detected conflicts. Check alias and preprocessing assumptions. Only use automatic execution on inputs you have reviewed.
+
+```sh
+node deep_paper.cjs methods.pdf
+node deep_paper.cjs methods.pdf --run
+node deep_paper.cjs methods.txt --run --full --ssh gpu-host
+```
+
+The first command previews the job. The second runs a GPU pilot and the third requests full training on your configured host. Use `--cpu` for explicit CPU execution. Each run creates a new directory containing the job and report.
+
+1. Download the GPU notebook, select a compatible GPU kernel and run its cells. Keep the resulting JSON file before ending the session.
+2. Download the standalone trainer. Install the packages shown in the lab in a dedicated Python 3.12 environment with a compatible framework build. Run `python replica15.py`. The script fetches data, trains, evaluates and writes `deep-result.json`. Set a distinct `--output` path to preserve previous results.
+3. For unattended execution on a trusted SSH machine, prepare dependencies in its default `python3`, verify its host key and configure a host alias. Run `python replica15.py --ssh gpu-host` locally. The trainer and settings go through SSH standard input and the report returns to the local machine. Keep the connection open. No SSH keys are uploaded to the demo. Alternatively use the repository CLI with `python deep_runner.py deep-job.json --ssh gpu-host`.
+
+**GPU required** stops if no supported GPU is detected. **Auto** permits CPU fallback. TensorFlow GPU requires a compatible runtime such as a configured Linux machine. External compute, downloads and storage may cost money. The demo launches no cloud instances. Neither local paper text nor uploaded reports are sent to the compute host. Only supported configuration values are embedded in the exported trainer.
+
+Import the JSON report to check the test accuracy against its confusion matrix, compare settings and review the gap from the configured paper score. Report checks show internal consistency. They cannot authenticate a remote job or establish scientific reproduction. See [two archived benchmarks](deep_examples.json) and the [training implementation](deep_runner.py). The examples are three-epoch PyTorch template runs with seed 42 on an RTX 5080. The NLP mean pooling implementation includes padding positions. Reports contain metrics and data fingerprints, without learned weights or raw examples.
 
 ## Discover a public dataset
 

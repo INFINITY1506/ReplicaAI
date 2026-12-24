@@ -40,11 +40,14 @@ if(!current){
     const box=addEl(start,'div','','source')
     addEl(box,'strong',label);addEl(box,'p',detail)
   }
-  action(toolbar(start),'Run Iris example',()=>{load(example);execute()},'primary')
+  const demos=toolbar(start)
+  action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
+  action(demos,'Deep learning lab',()=>deep15.open())
 }
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Deep learning lab','PyTorch and TensorFlow · Hugging Face vision and NLP · external GPU runs.',()=>deep15.open()],
     ['Custom data lab','Run classification, regression and clustering with a dataset from the paper.',()=>lab13.open()],
     ['Paper analysis','Upload a PDF or paste text, find evidence and extract experiment settings.',paperInput],
     ['Search evidence','Find passages in the current paper and use one to configure a run.',()=>paper?reviewPaper():paperInput()],
@@ -154,6 +157,15 @@ function reviewPaper(section=null,proposal=null){
   if(missing.length)addEl(root,'p','Review missing values in setup · '+missing.join(', '))
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
+  const passage=section?section.text:doc.all
+  const deep=deep15.infer(passage)
+  if(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Deep learning · external GPU')
+    addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')
+    for(const issue of deep.issues)addEl(card,'p',issue,'error')
+    action(toolbar(card),'Prepare deep learning run',()=>deep15.open(passage),'primary')
+  }
   const custom=addEl(root,'div','','note')
   addEl(custom,'strong','Use the paper’s dataset')
   addEl(custom,'p',[...study.tasks,...study.models,study.split,...study.metrics].filter(Boolean).join(' · ')||'Review the method and supply data to configure an experiment.')

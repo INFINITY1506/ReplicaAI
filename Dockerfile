@@ -8,7 +8,7 @@ COPY pdf_assets.py ./
 RUN python pdf_assets.py
 COPY runtime_assets.py ./
 RUN python runtime_assets.py
-COPY *.py *.js index.html ./
+COPY *.py *.js index.html deep_examples.json ./
 COPY semantic_run /srv/semantic_run/
 COPY studies /seed/studies/
 COPY discoveries /seed/discoveries/

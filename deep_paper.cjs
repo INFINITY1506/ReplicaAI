@@ -1,0 +1,48 @@
+// Run a supported paper on a machine you control. No paper content is forwarded to SSH.
+const fs=require('node:fs')
+const path=require('node:path')
+const {spawnSync}=require('node:child_process')
+const api=require('./deep.js')
+const python=process.env.REPLICA_PYTHON||'python'
+function call(args,opts={}){
+  const res=spawnSync(python,args,{...opts,encoding:'utf8',maxBuffer:3000000})
+  if(res.error)throw res.error
+  if(res.status!==0)throw Error(res.stderr||'Python training failed')
+  return res.stdout
+}
+function plan(text,args){
+  const {config,issues}=api.infer(text)
+  if(issues.length)throw Error(issues.join('. '))
+  const required=['dataset','architecture','framework','epochs','optimizer','batch','lr','seed']
+  const missing=required.filter(key=>config[key]===undefined)
+  if(missing.length)throw Error('Review missing settings in the lab: '+missing.join(', '))
+  return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
+}
+function main([file,...args]){
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--run] [--full] [--cpu] [--ssh gpu-host]')
+  let host
+  const i=args.indexOf('--ssh')
+  if(i>=0){
+    host=args[i+1]
+    if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
+    args.splice(i,2)
+  }
+  if(args.some(s=>!['--run','--full','--cpu'].includes(s)))throw Error('Unsupported argument')
+  if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
+  const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
+    'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
+  if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
+  const config=plan(text,args)
+  console.log(JSON.stringify(config,null,2))
+  if(!args.includes('--run'))return
+  const folder=fs.mkdtempSync(path.resolve('replica15-'))
+  const job=path.join(folder,'deep-job.json')
+  fs.writeFileSync(job,JSON.stringify(config,null,2))
+  console.log('Template run in',folder)
+  call([path.join(__dirname,'deep_runner.py'),job,'--output',path.join(folder,'deep-result.json'),
+    ...(host?['--ssh',host]:[])],{stdio:'inherit'})
+}
+if(require.main===module){
+  try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
+}
+module.exports={plan}
