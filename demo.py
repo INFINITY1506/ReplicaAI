@@ -19,6 +19,8 @@ ASSETS.update({name:ROOT/name for name in ('speech.js','speech_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'speech_pilots').glob('*') if p.suffix in ('.json','.wav')})
 ASSETS.update({name:ROOT/name for name in ('video.js','video_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'video_pilots').glob('*') if p.name in ('VideoMAE.json','TimeSformer.json')})
+ASSETS.update({name:ROOT/name for name in ('detection.js','detection_runner.py')})
+ASSETS.update({p.name:p for p in (ROOT/'detection_pilots').glob('*') if p.name in ('YOLOXNano.json','DETR.json','MaskR-CNN.json','SAM.json')})
 ASSETS.update({name:ROOT/name for name in ('forecast.js','forecast_runner.py','graph.js','graph_runner.py','rl.js','rl_runner.py','diffusion.js','diffusion_runner.py')})
 for dataset in ('ETTh1','ETTh2'):
     for model in ('LSTM','GRU','TFT','PatchTST'):

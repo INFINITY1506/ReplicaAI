@@ -8,6 +8,7 @@
 !speech_pilots/*.json
 !speech_pilots/*.wav
 !video_pilots/*.json
+!detection_pilots/*.json
 !forecast_pilots/*.json
 !graph_pilots/*.json
 !rl_pilots/*/rl-result.json

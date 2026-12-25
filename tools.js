@@ -45,6 +45,7 @@ if(!current){
   action(demos,'Deep learning lab',()=>deep15.open())
   action(demos,'Speech lab',()=>speech23.open())
   action(demos,'Video lab',()=>video24.open())
+  action(demos,'Detection lab',()=>detection25.open())
   action(demos,'Forecasting lab',()=>forecast22.open())
   action(demos,'Graph lab',()=>graph21.open())
   action(demos,'RL lab',()=>rl20.open())
@@ -57,6 +58,7 @@ function toolsMenu(){
   for(const [name,summary,fn] of [
     ['Speech lab','Compare Whisper and Wav2Vec2, score transcripts and classify spoken commands.',()=>speech23.open()],
     ['Video lab','Inspect VideoMAE and TimeSformer predictions over time.',()=>video24.open()],
+    ['Detection lab','Compare YOLOX, DETR, Mask R-CNN and SAM on COCO.',()=>detection25.open()],
     ['Forecasting lab','Compare LSTM, GRU, Temporal Fusion Transformer and PatchTST forecasts across horizons.',()=>forecast22.open()],
     ['Graph learning lab','GCN, GAT and GraphSAGE on Cora and CiteSeer. Inspect node labels and predicted links.',()=>graph21.open()],
     ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
@@ -193,6 +195,13 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'strong','Video classification and action recognition')
     addEl(card,'p',video.issues.join('. ')||video.config.model+' / '+video.config.windows+' windows')
     action(toolbar(card),'Prepare video run',()=>video24.open(passage),'primary')
+  }
+  const detection=detection25.infer(passage)
+  if(detection.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Object detection and instance segmentation')
+    addEl(card,'p',detection.issues.join('. ')||detection.config.model+' / '+detection.config.count+' images')
+    action(toolbar(card),'Prepare detection run',()=>detection25.open(passage),'primary')
   }
   const forecast=forecast22.infer(passage)
   if(forecast.detected){

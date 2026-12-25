@@ -1,6 +1,34 @@
-# ReplicaAI · Phase 24
+# ReplicaAI · Phase 25
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Object detection and instance segmentation
+
+Open **Detection lab** for the shared COCO val2017 pilot. Compare reference annotations with model predictions, select an image and optionally load its photo from the COCO Amazon S3 bucket. The site ships geometry and measurements only. Previews omit crowds and show predictions scoring at least 25%. Mask previews use a 96 x 96 grid. All scoring happens before preview downsampling.
+
+| Model and output | COCO mAP | AP50 | AP75 |
+| --- | ---: | ---: | ---: |
+| YOLOX Nano boxes | 38.96% | 58.39% | 40.31% |
+| DETR ResNet-50 boxes | 51.54% | 71.36% | 54.78% |
+| Mask R-CNN ResNet-50 FPN boxes | 48.33% | 71.21% | 52.21% |
+| Mask R-CNN instance masks | 43.77% | 68.32% | 43.68% |
+
+**SAM ViT-B** achieved **75.61% mean mask IoU** with one annotated box per non-crowd instance. It predicts a single mask per prompt, without predicting labels or finding boxes. We average intersection divided by union over 221 full-resolution masks, weighting each object equally. This prompted task is separate from automatic detection.
+
+The sample uses the first 32 ascending image IDs in [COCO val2017](https://cocodataset.org/#download) containing at least one non-crowd instance, covering 48 categories. This small deterministic sample cannot establish full COCO performance. The [COCO evaluator](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py) uses crowd handling, all areas, up to 100 detections per image per category, ten IoU thresholds (0.50 through 0.95) and 101 recall levels. Model outputs are capped at 100 detections per image before evaluation. We use a 0.01 score threshold, YOLOX class-wise NMS at 0.45, and a 0.5 Mask R-CNN mask threshold. The [YOLOX Nano ONNX model](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) runs on CPU with bilinear letterboxing. [DETR](https://huggingface.co/facebook/detr-resnet-50), [Mask R-CNN](https://pytorch.org/vision/stable/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn.html) and [SAM](https://huggingface.co/facebook/sam-vit-base) ran on CUDA.
+
+### Run a COCO experiment
+
+Upload a text PDF and choose **Prepare detection run** or paste a methods passage such as `Mask R-CNN instance segmentation on COCO val2017 using 32 validation images`. Pattern matching proposes a supported checkpoint and sample size. Generic YOLO defaults to YOLOX Nano. Review the settings before exporting a job, standalone Python script or notebook. Inference uses external hardware with automatic weight and dataset downloads. For the CLI use Python 3.12 and Node.
+
+```sh
+python -m pip install torch==2.9.1 torchvision==0.24.1 transformers==4.57.3 huggingface-hub==0.36.2 safetensors numpy pillow scipy pycocotools==2.0.11 onnxruntime requests pypdf
+node deep_paper.cjs methods.txt --detection
+node deep_paper.cjs methods.txt --detection --run
+python detection_runner.py detection-job.json --device cuda
+```
+
+The CLI defaults to CPU. The final example uses a downloaded PyTorch job. Omit the JSON argument when using a standalone export. The first run fetches the annotation archive, selected images (4, 32 or 128) and pinned weights. Use REPLICA_COCO to change the cache directory. Reports store checkpoint revisions or hashes, image digests, previews and either ranked match and ignore bits for each IoU threshold or pixel intersection and union counts. Import `detection-result.json` to recompute AP or mean IoU in the browser. This verifies arithmetic from supplied records, without authenticating their provenance or rerunning geometric matching.
 
 ## Video classification and action recognition
 

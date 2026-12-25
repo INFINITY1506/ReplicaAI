@@ -11,6 +11,7 @@ RUN python runtime_assets.py
 COPY *.py *.js index.html deep_examples.json llm_example.json vision_example.json ./
 COPY speech_pilots /srv/speech_pilots/
 COPY video_pilots /srv/video_pilots/
+COPY detection_pilots /srv/detection_pilots/
 COPY forecast_pilots /srv/forecast_pilots/
 COPY graph_pilots /srv/graph_pilots/
 COPY rl_pilots /srv/rl_pilots/
