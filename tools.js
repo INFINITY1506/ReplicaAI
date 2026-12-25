@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'RL lab',()=>rl20.open())
   action(demos,'Diffusion lab',()=>diffusion19.open())
   action(demos,'Multimodal lab',()=>vision18.open())
   action(demos,'Language model lab',()=>llm17.open())
@@ -50,6 +51,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
     ['Diffusion lab','Stable Diffusion text-to-image generation, FID and CLIPScore.',()=>diffusion19.open()],
     ['Multimodal lab','CLIP retrieval, LLaVA captioning and visual question answering.',()=>vision18.open()],
     ['Language model lab','Generative QA, instruction tuning, QLoRA and automatic model selection.',()=>llm17.open()],
@@ -168,6 +170,13 @@ function reviewPaper(section=null,proposal=null){
   const llm=llm17.infer(passage)
   const vision=vision18.infer(passage)
   const diffusion=diffusion19.infer(passage)
+  const rl=rl20.infer(passage)
+  if(rl.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Reinforcement learning / Gymnasium')
+    addEl(card,'p',rl.issues.length?rl.issues.join('. '):rl.config.algorithm+' on '+rl.config.env)
+    action(toolbar(card),'Prepare RL run',()=>rl20.open(passage),'primary')
+  }
   if(diffusion.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Text to image / Stable Diffusion 1.5')

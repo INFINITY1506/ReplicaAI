@@ -1,6 +1,41 @@
-# ReplicaAI · Phase 19
+# ReplicaAI · Phase 20
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Reinforcement learning reproduction
+
+Choose **RL lab** on the public demo and open a PPO, DQN or SAC pilot. Press **Play episode** or scrub the slider to explore the recorded states from the first training seed and first evaluation episode. Policy training uses a single CPU thread outside the public server.
+
+| Algorithm | Gymnasium environments |
+| --- | --- |
+| PPO | All five below |
+| DQN | CartPole-v1, Acrobot-v1, MountainCar-v0 |
+| SAC | Pendulum-v1, MountainCarContinuous-v0 |
+
+Upload a paper and choose **Prepare RL run**, or supply one short methods passage at the command line. The planner matches algorithm names, environment versions, steps, initial seed, number of consecutive seeds, evaluation episodes, learning rate, discount factor and optional mean return. Check inferred settings before running. Missing numeric settings use displayed defaults. Custom environments, reward wrappers and paper-specific network designs require separate implementation. Each run uses the built-in MLP policy. PPO completes 256-step rollouts. DQN completes four-step blocks. Actual step counts are recorded.
+
+Use a fresh Python 3.12 environment with PyTorch, Node and these dependencies.
+
+```sh
+pip install stable-baselines3==2.7.1 gymnasium==1.2.3 safetensors
+echo "PPO on CartPole-v1, 16,384 steps, seed 42, 3 training seeds, 10 evaluation episodes, learning rate 0.0003, gamma 0.99" > methods.txt
+node deep_paper.cjs methods.txt --rl
+node deep_paper.cjs methods.txt --rl --run
+# Re-evaluate archived weights without training
+python rl_runner.py --replay rl_pilots/PPO
+```
+
+The lab also exports a standalone Python script or notebook. Save the policy files alongside `rl-result.json` for replay. Only policy weights are saved. Resuming optimizer state or replay buffers is outside this protocol. Imported reports are checked for internal consistency. The browser never executes supplied weights.
+
+### CPU pilots
+
+| Policy | Task | Steps per seed | Mean return | SD across seed means | Random mean |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | CartPole-v1 | 16,384 | 378.83 | 169.21 | 20.70 |
+| DQN | CartPole-v1 | 16,384 | 136.90 | 20.81 | 20.70 |
+| SAC | Pendulum-v1 | 8,192 | -250.93 | 178.62 | -1163.76 |
+
+Each policy was trained with seeds 42, 43 and 44. Deterministic actions were evaluated in a separate environment on reset seeds 1000000–1000009. The random baseline uses those same initial states with seeded action sampling. Rewards are summed until termination or time limit. The report averages per-seed mean returns and computes their sample standard deviation. A supplied target yields measured mean minus paper mean. These small pilots demonstrate the workflow. Different tasks have different reward scales. Replication of a published result requires matching the paper’s exact protocol.
 
 ## Generative image reproduction
 

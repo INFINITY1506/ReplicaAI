@@ -25,6 +25,7 @@ jobs:
       - run: node deploy/test-llm.cjs
       - run: node deploy/test-vision.cjs
       - run: node deploy/test-diffusion.cjs
+      - run: node deploy/test-rl.cjs
 
   container:
     runs-on: ubuntu-latest
