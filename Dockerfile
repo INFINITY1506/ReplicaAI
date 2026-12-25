@@ -9,6 +9,7 @@ RUN python pdf_assets.py
 COPY runtime_assets.py ./
 RUN python runtime_assets.py
 COPY *.py *.js index.html deep_examples.json llm_example.json vision_example.json ./
+COPY forecast_pilots /srv/forecast_pilots/
 COPY graph_pilots /srv/graph_pilots/
 COPY rl_pilots /srv/rl_pilots/
 COPY diffusion_pilot /srv/diffusion_pilot/

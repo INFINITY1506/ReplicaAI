@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Forecasting lab',()=>forecast22.open())
   action(demos,'Graph lab',()=>graph21.open())
   action(demos,'RL lab',()=>rl20.open())
   action(demos,'Diffusion lab',()=>diffusion19.open())
@@ -52,6 +53,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Forecasting lab','Compare LSTM, GRU, Temporal Fusion Transformer and PatchTST forecasts across horizons.',()=>forecast22.open()],
     ['Graph learning lab','GCN, GAT and GraphSAGE on Cora and CiteSeer. Inspect node labels and predicted links.',()=>graph21.open()],
     ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
     ['Diffusion lab','Stable Diffusion text-to-image generation, FID and CLIPScore.',()=>diffusion19.open()],
@@ -174,6 +176,13 @@ function reviewPaper(section=null,proposal=null){
   const diffusion=diffusion19.infer(passage)
   const rl=rl20.infer(passage)
   const graph=graph21.infer(passage)
+  const forecast=forecast22.infer(passage)
+  if(forecast.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Time-series forecasting / hourly oil temperature')
+    addEl(card,'p',forecast.issues.length?forecast.issues.join('. '):forecast.config.model+' on '+forecast.config.dataset+' / '+forecast.config.horizon+' hours')
+    action(toolbar(card),'Prepare forecast run',()=>forecast22.open(passage),'primary')
+  }
   if(graph.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Graph learning / PyTorch Geometric')

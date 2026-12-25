@@ -27,6 +27,7 @@ jobs:
       - run: node deploy/test-diffusion.cjs
       - run: node deploy/test-rl.cjs
       - run: node deploy/test-graph.cjs
+      - run: node deploy/test-forecast.cjs
 
   container:
     runs-on: ubuntu-latest

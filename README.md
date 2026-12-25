@@ -1,6 +1,49 @@
-# ReplicaAI · Phase 21
+# ReplicaAI · Phase 22
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Time-series forecasting reproduction
+
+Open **Forecasting lab → Compare forecasts** to inspect LSTM, GRU, Temporal Fusion Transformer (TFT) and PatchTST results. Select ETTh1 or ETTh2, choose a scoring cutoff and explore individual forecasts by start date, model and seed. The table averages metrics over seeds. The chart shows a single forecast across its full horizon.
+
+Upload a paper and select **Prepare forecast run** or supply a short methods passage. The planner uses pattern matching to extract the dataset, architecture, history length, forecast horizon, learning rate, hidden width, batch size, epoch count and seeds. Check defaults before exporting. Download a notebook or standalone trainer. New runs execute on CPU outside Render. Import `forecast-result.json` to recompute rolling scores in the browser. This checks the arithmetic of submitted values, without authenticating the report.
+
+Use Python 3.12 and Node for the command line.
+
+```sh
+pip install torch numpy safetensors
+echo "PatchTST on ETTh1 with context 168, horizons of 24, 48, 72 and 96 hours, 12 epochs, batch size 32, learning rate 0.001, seed 42 and 3 runs" > methods.txt
+node deep_paper.cjs methods.txt --forecast
+node deep_paper.cjs methods.txt --forecast --run
+# Replay all selected checkpoints in a saved directory
+python forecast_runner.py --replay saved-results
+```
+
+### Forecast protocol
+
+* The trainer downloads the [ETT hourly series](https://github.com/zhouhaoyi/ETDataset) and verifies SHA-256 before reading the OT column. Set `REPLICA_ETT_CACHE` to a directory containing the original ETTh1.csv or ETTh2.csv. The protocol uses the first 14,400 hours from 2016-07-01. Targets occupy 8,640 training hours, 2,880 validation hours and 2,880 test hours in chronological order.
+* Forecasts start every 12 hours during training and every 24 hours for evaluation. A target window must fit entirely in its partition. Historical input can include the previous partition or earlier observed test hours. The model is never refit on test data. Input scaling uses training statistics and reversible per-window normalization based on history only.
+* All models forecast the whole horizon directly. LSTM and GRU use one recurrent layer and a linear head. The compact TFT uses variable selection, gated residual networks, a recurrent encoder and decoder, and causal attention with shared values. Its known future variables are daily and weekly clock features. This single-series variant omits static variables and quantile outputs. The univariate PatchTST uses 16-hour patches with stride eight, right replication padding, two encoder layers and four attention heads.
+* The pilots use 168 hours of history, 96 output hours, hidden width 32, Adam at 0.001, batch 32, 12 epochs and seeds 42–44. The minimum full-horizon validation MAE selects each checkpoint. Test metrics use original OT values, with predictions rounded to six decimals. The 117 test windows overlap. Each origin and lead pair contributes once. Each cutoff scores the prefix of one forecast, not a separately trained horizon model. These scores differ in protocol and scale from normalized multivariate benchmarks.
+
+### Measured 96-hour errors
+
+Smaller values indicate lower error. The daily baseline repeats the most recent 24 observed hours. The last-value baseline holds the latest observation constant.
+
+| Series | Model | MAE | RMSE | MSE |
+| --- | --- | ---: | ---: | ---: |
+| ETTh1 | LSTM | 1.6516 | 2.1792 | 4.7487 |
+| ETTh1 | GRU | 1.6462 | 2.1804 | 4.7542 |
+| ETTh1 | TFT | 1.7404 | 2.2810 | 5.2034 |
+| ETTh1 | PatchTST | 1.7026 | 2.2205 | 4.9309 |
+| ETTh1 | Repeat day | 1.9331 | 2.4529 | 6.0168 |
+| ETTh1 | Last value | 1.8091 | 2.3333 | 5.4442 |
+| ETTh2 | LSTM | 3.1391 | 4.0993 | 16.8044 |
+| ETTh2 | GRU | 3.1507 | 4.1207 | 16.9804 |
+| ETTh2 | TFT | 3.4028 | 4.3783 | 19.1725 |
+| ETTh2 | PatchTST | 3.1379 | 4.0799 | 16.6457 |
+| ETTh2 | Repeat day | 3.5048 | 4.5454 | 20.6603 |
+| ETTh2 | Last value | 4.1260 | 5.3847 | 28.9946 |
 
 ## Graph neural network reproduction
 

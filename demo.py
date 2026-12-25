@@ -15,7 +15,11 @@ ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js'
 ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
 ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
 ASSETS['deep_examples.json'] = ROOT / 'deep_examples.json'
-ASSETS.update({name:ROOT/name for name in ('graph.js','graph_runner.py','rl.js','rl_runner.py','diffusion.js','diffusion_runner.py')})
+ASSETS.update({name:ROOT/name for name in ('forecast.js','forecast_runner.py','graph.js','graph_runner.py','rl.js','rl_runner.py','diffusion.js','diffusion_runner.py')})
+for dataset in ('ETTh1','ETTh2'):
+    for model in ('LSTM','GRU','TFT','PatchTST'):
+        report = f'{dataset}-{model}.json'
+        ASSETS[report] = ROOT / 'forecast_pilots' / report
 for dataset in ('Cora', 'CiteSeer'):
     for model in ('GCN','GAT','GraphSAGE'):
         for task in ('Node','Link'):

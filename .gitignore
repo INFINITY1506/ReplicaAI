@@ -35,4 +35,5 @@ vision-result.json
 replica19-*/
 replica20-*/
 replica21-*/
+replica22-*/
 !rl_pilots/*/policy-*.safetensors
