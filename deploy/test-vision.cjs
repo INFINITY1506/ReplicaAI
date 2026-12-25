@@ -20,3 +20,5 @@ const source=fs.readFileSync('vision_runner.py','utf8')
 const job={task:'VQA',count:8}
 assert.ok(api.notebook(source,job).cells[2].source.includes('JOB = '+JSON.stringify(job)))
 assert.throws(()=>api.runner(source,{...job,model:'arbitrary'}))
+
+assert.ok(fs.readFileSync('vision.js','utf8').includes('Image \u2192 text recall'))

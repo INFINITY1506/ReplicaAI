@@ -76,7 +76,7 @@ const vision18=(()=>{
   function notebook(src,c){
     const cell=source=>({cell_type:'code',execution_count:null,metadata:{},outputs:[],source})
     return {nbformat:4,nbformat_minor:4,metadata:{},cells:[
-      {cell_type:'markdown',metadata:{},source:'## ReplicaAI Â· '+c.task+'\nReview licenses and runtime costs before running. Use a CUDA runtime with PyTorch 2.8+ and sufficient memory. Use a fresh directory.'},
+      {cell_type:'markdown',metadata:{},source:'## ReplicaAI · '+c.task+'\nReview licenses and runtime costs before running. Use a CUDA runtime with PyTorch 2.8+ and sufficient memory. Use a fresh directory.'},
       cell('%pip install -q transformers==4.57.3 huggingface-hub==0.36.2 pillow pyarrow'),
       cell('%%writefile vision_runner.py\n'+runner(src,c)),
       cell('import subprocess, sys\nsubprocess.run([sys.executable,"vision_runner.py"],check=True)')]}
@@ -84,7 +84,7 @@ const vision18=(()=>{
   function open(text=paper?.all||''){
     const root=panel('Multimodal lab'),el=addEl,info=infer(text)
     el(root,'small','PHASE 18   /   VISION + LANGUAGE','accent')
-    el(root,'h3','Evaluate a frozen visionâ€“language model')
+    el(root,'h3','Evaluate a frozen vision–language model')
     el(root,'p','Choose a task or upload methods. This page prepares an external run. No training or model downloads happen here.')
     const top=toolbar(root)
     action(top,'Choose paper',paperInput)
@@ -93,7 +93,7 @@ const vision18=(()=>{
       catch(e){status.textContent=e.message}
     },'primary')
     if(text){
-      el(root,'p','Suggested task Â· '+(info.task||'Review manually')+' Â· check the pilot settings.')
+      el(root,'p','Suggested task · '+(info.task||'Review manually')+' · check the pilot settings.')
       for(const msg of info.issues)el(root,'p',msg+'. Treat exports as exploratory.','error')
     }
     const grid=el(root,'div','','fields'),task=pick(grid,'Task',tasks),count=pick(grid,'Sample size',counts)
@@ -102,9 +102,9 @@ const vision18=(()=>{
     function update(){
       const t=task.value
       box.replaceChildren()
-      el(box,'strong',model(t)+' Â· '+dataset(t)[0])
+      el(box,'strong',model(t)+' · '+dataset(t)[0])
       el(box,'p',descriptions[t])
-      el(box,'small','First '+count.value+' rows Â· '+(t==='VQA'?'validation shard 1':'test split')+' Â· '+(t==='Retrieval'?'CUDA or standalone --cpu':'FP16 CUDA Â· allow 20+ GB VRAM'))
+      el(box,'small','First '+count.value+' rows · '+(t==='VQA'?'validation shard 1':'test split')+' · '+(t==='Retrieval'?'CUDA or standalone --cpu':'FP16 CUDA · allow 20+ GB VRAM'))
       const links=toolbar(box)
       for(const [label,path] of [['Checkpoint',model(t)],['Dataset','datasets/'+dataset(t)[0]]]){
         const a=el(links,'a',label);a.href='https://huggingface.co/'+path;a.target='_blank';a.rel='noopener noreferrer'
@@ -133,11 +133,11 @@ const vision18=(()=>{
     function display(r,archived){
       const scores=check(r)
       out.replaceChildren()
-      el(out,'h3',r.config.task+' Â· '+r.config.count+' examples')
-      el(out,'p',archived?'Archived CPU pilot':'Recomputed from imported rows Â· origin unverified')
-      el(out,'p',r.model+' Â· '+r.dataset[0])
+      el(out,'h3',r.config.task+' · '+r.config.count+' examples')
+      el(out,'p',archived?'Archived CPU pilot on Flickr8k with 128 images and 640 captions':'Recomputed from imported rows · origin unverified')
+      el(out,'p',r.model+' · '+r.dataset[0])
       for(const [k,v] of Object.entries(scores)){
-        el(out,'strong',k.replace('i2t','Image â†’ text recall').replace('t2i','Text â†’ image recall')+' Â· '+(100*v).toFixed(2)+'%')
+        el(out,'strong',k.replace('i2t','Image → text recall').replace('t2i','Text → image recall')+' · '+(100*v).toFixed(2)+'%')
         const bar=el(out,'progress');bar.max=1;bar.value=v;bar.style.width='100%'
       }
       const details=el(out,'details')
