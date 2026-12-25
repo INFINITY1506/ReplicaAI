@@ -15,7 +15,7 @@ ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js'
 ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
 ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
 ASSETS['deep_examples.json'] = ROOT / 'deep_examples.json'
-ASSETS.update({name:ROOT/name for name in ('llm.js','llm_runner.py','llm_example.json')})
+ASSETS.update({name:ROOT/name for name in ('vision.js','vision_runner.py','vision_example.json','llm.js','llm_runner.py','llm_example.json')})
 ASSETS.update({name:ROOT/name for name in ('deep.js','deep_runner.py','datasets.js','lab.js','lab-worker.js','replay.py')})
 RUNTIME = ROOT / 'runtime13'
 ASSETS.update({file.name:file for file in RUNTIME.glob('*') if file.suffix in

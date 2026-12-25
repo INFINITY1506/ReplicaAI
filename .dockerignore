@@ -4,6 +4,7 @@
 !/index.html
 !/deep_examples.json
 !/llm_example.json
+!/vision_example.json
 !/requirements-production.txt
 !/requirements-validation.txt
 !semantic_run/results.json

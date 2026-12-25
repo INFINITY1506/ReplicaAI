@@ -43,11 +43,13 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Multimodal lab',()=>vision18.open())
   action(demos,'Language model lab',()=>llm17.open())
 }
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Multimodal lab','CLIP retrieval, LLaVA captioning and visual question answering.',()=>vision18.open()],
     ['Language model lab','Generative QA, instruction tuning, QLoRA and automatic model selection.',()=>llm17.open()],
     ['Deep learning lab','PyTorch and TensorFlow · Hugging Face vision and NLP · external GPU runs.',()=>deep15.open()],
     ['Custom data lab','Run classification, regression and clustering with a dataset from the paper.',()=>lab13.open()],
@@ -162,6 +164,13 @@ function reviewPaper(section=null,proposal=null){
   const passage=section?section.text:doc.all
   const deep=deep15.infer(passage)
   const llm=llm17.infer(passage)
+  const vision=vision18.infer(passage)
+  if(vision.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Vision and language · frozen evaluation')
+    addEl(card,'p',vision.task||'Review the proposed task.')
+    action(toolbar(card),'Prepare multimodal run',()=>vision18.open(passage),'primary')
+  }
   if(llm.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Generative language model · external GPU')

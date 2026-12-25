@@ -1,6 +1,29 @@
-# ReplicaAI · Phase 17
+# ReplicaAI · Phase 18
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Multimodal reproduction
+
+Open **Multimodal lab → View CLIP pilot** to inspect the [hosted CPU run](https://github.com/INFINITY1506/ReplicaAI/actions/runs/51755710832). For a new experiment, upload a PDF or paste a methods passage and choose **Prepare multimodal run**. Review the inferred task, model, dataset and sample size. Export the notebook or Python evaluator, run on your own machine, then import `vision-result.json`. The browser recomputes scores from ranks or predictions. Imported data has no signature.
+
+| Frozen checkpoint | Evaluation | Protocol |
+| --- | --- | --- |
+| [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32) | [Flickr8k test](https://huggingface.co/datasets/jxie/flickr8k) | Bidirectional recall at 1 and 5 over all sampled images and five captions per image |
+| [LLaVA 1.5 7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf) | Flickr8k test captions | Greedy decoding up to 48 new tokens, best bag-of-words F1 across five captions |
+| LLaVA 1.5 7B | [VQAv2-small validation](https://huggingface.co/datasets/merve/vqav2-small) | Greedy decoding up to 16 new tokens, single-answer exact match after lowercase ASCII alphanumeric tokenization |
+
+Each run takes the first 8, 32 or 128 rows of the pinned shard. The archived 128-image CLIP run obtained 116/128 image-to-text and 502/640 text-to-image top-one matches. Smaller pools simplify retrieval. These exploratory scores have different protocols from full benchmarks, CIDEr and official VQA consensus scoring. The LLaVA smoke test uses a real processor and random tiny weights on CPU. Pretrained LLaVA scores remain unverified.
+
+For command-line use install Python 3.12, PyTorch 2.9.1 for your device, then `pip install transformers==4.57.3 huggingface-hub==0.36.2 pillow pyarrow`. Check model and dataset licenses and available memory before downloading. LLaVA uses FP16 CUDA and needs room for roughly 14 GB of weights plus runtime overhead. The public service only prepares jobs and displays reports.
+
+```sh
+echo "CLIP image-text retrieval on Flickr8k, 128 images" > methods.txt
+node deep_paper.cjs methods.txt --vision
+# Explicit execution downloads pinned assets on the host running the command
+node deep_paper.cjs methods.txt --vision --run --cpu
+```
+
+Use a single methods passage such as `LLaVA image captioning on Flickr8k, 32 images` or `LLaVA visual question answering on VQAv2-small, 8 questions` and omit `--cpu` for CUDA. Planning uses pattern matching and defaults to 8 examples. Ambiguous tasks or detected mismatches require review. No paper text enters the evaluator. These templates cover zero-shot evaluation only.
 
 ## Generative language model reproduction
 

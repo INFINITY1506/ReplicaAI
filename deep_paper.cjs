@@ -3,6 +3,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const api=require('./deep.js')
+const vision=require('./vision.js')
 const llm=require('./llm.js')
 const python=process.env.REPLICA_PYTHON||'python'
 function call(args,opts={}){
@@ -12,6 +13,9 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--vision')||(!args.includes('--llm')&&vision.infer(text).detected)){
+    return vision.plan(text,args)
+  }
   if(args.includes('--llm')||llm.infer(text).detected){
     if(args.some(s=>['--cpu','--tune','--full'].includes(s)))throw Error('LLM runs require CUDA. Use --extended or --select.')
     return llm.plan(text,args)
@@ -38,14 +42,24 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
   console.log(JSON.stringify(config,null,2))
+  if(config.task&&host)throw Error('Run the exported vision script directly on your external host')
   if(!args.includes('--run'))return
+  if(config.task){
+    const folder=fs.mkdtempSync(path.resolve('replica18-'))
+    const job=path.join(folder,'vision-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    console.log('Vision evaluation in',folder)
+    call([path.join(__dirname,'vision_runner.py'),job,'--output',path.join(folder,'vision-result.json'),
+      ...(args.includes('--cpu')?['--cpu']:[])],{stdio:'inherit'})
+    return
+  }
   const generative=!!config.benchmark
   const folder=fs.mkdtempSync(path.resolve(generative?'replica17-':'replica15-'))
   if(generative){
