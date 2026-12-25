@@ -27,7 +27,7 @@ action(hero,'Upload paper',()=>paperInput(),'primary')
 const reviewBtn=action(hero,'Review paper',()=>reviewPaper())
 reviewBtn.hidden=true
 action(hero,'Research tools',toolsMenu)
-styles.textContent+='@media(max-width:760px){nav .active,nav .status{display:none}nav{gap:12px;justify-content:space-between}nav button{font-size:12px;padding:4px 0}nav .logo{margin:0;font-size:17px}canvas{opacity:.17}}@media(max-width:370px){nav{gap:6px}nav button{font-size:11px}}.hero p{max-width:470px}#paperTitle{overflow-wrap:anywhere}'
+styles.textContent+='@media(max-width:760px){nav .active,nav .status{display:none}nav{gap:12px;justify-content:space-between}nav button{font-size:12px;padding:4px 0}nav .logo{margin:0;font-size:17px}#wave{opacity:.17}}@media(max-width:370px){nav{gap:6px}nav button{font-size:11px}}.hero p{max-width:470px}#paperTitle{overflow-wrap:anywhere}'
 if(!current){
   const start=$('result')
   start.replaceChildren()
