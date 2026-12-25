@@ -4,6 +4,7 @@ const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const api=require('./deep.js')
 const speech=require('./speech.js')
+const video=require('./video.js')
 const forecast=require('./forecast.js')
 const graph=require('./graph.js')
 const rl=require('./rl.js')
@@ -18,6 +19,9 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--video')||(!args.some(x=>['--vision','--llm','--diffusion','--rl','--graph','--speech','--forecast'].includes(x))&&video.infer(text).detected)){
+    return video.plan(text,args)
+  }
   if(args.includes('--speech')||(!args.some(x=>['--vision','--llm','--diffusion','--rl','--graph','--forecast'].includes(x))&&speech.infer(text).detected)){
     return speech.plan(text,args)
   }
@@ -54,7 +58,7 @@ function plan(text,args){
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -62,7 +66,7 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
@@ -78,6 +82,18 @@ function main([file,...args]){
     const job=path.join(folder,'speech-job.json')
     fs.writeFileSync(job,JSON.stringify(config,null,2))
     call([path.join(__dirname,'speech_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
+  if(config.model&&config.windows&&config.count){
+    if(host)throw Error('Run the exported video script on the external host')
+    console.log('Frozen video evaluation / CPU',JSON.stringify(config,null,2))
+    const defaults=video.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica24-'))
+    const job=path.join(folder,'video-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'video_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
     return
   }
   if(config.horizon!==undefined){

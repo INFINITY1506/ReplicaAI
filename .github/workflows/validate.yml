@@ -28,6 +28,7 @@ jobs:
       - run: node deploy/test-rl.cjs
       - run: node deploy/test-graph.cjs
       - run: node deploy/test-speech.cjs
+      - run: node deploy/test-video.cjs
       - run: node deploy/test-forecast.cjs
 
   container:

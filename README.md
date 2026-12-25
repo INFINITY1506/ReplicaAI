@@ -1,6 +1,35 @@
-# ReplicaAI · Phase 23
+# ReplicaAI · Phase 24
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Video classification and action recognition
+
+Open **Video lab** to compare [VideoMAE Base](https://huggingface.co/MCG-NJU/videomae-base-finetuned-kinetics) and [TimeSformer Base](https://huggingface.co/facebook/timesformer-base-finetuned-k400). Choose a clip to inspect its top five classes, prediction changes and frame timestamps. The initial high jump example shows why the timing matters. TimeSformer predicts throwing discus, javelin throw and finally high jump. Its combined prediction is javelin throw.
+
+| Frozen model | Top-1 | Top-5 | Early / middle / late accuracy | Adjacent label changes |
+| --- | ---: | ---: | --- | ---: |
+| VideoMAE | 97.5% | 97.5% | 97.5% / 97.5% / 92.5% | 4 / 80 |
+| TimeSformer | 95% | 97.5% | 90% / 92.5% / 95% | 7 / 80 |
+
+These CUDA pilots use the same 40 validation videos from [Kinetics Mini](https://huggingface.co/datasets/nateraw/kinetics-mini/tree/main/val), ten each for archery, bowling, flying kite and high jump. The checkpoints predict over all 400 classes. The sample covers only four actions and the top-1 difference is one clip. Avoid generalizing these results to the full Kinetics benchmark.
+
+Divide the displayed video duration into 1, 3 or 5 equal windows. Within each, sample the frame visible at the midpoint of each equal time bin using presentation timestamps. VideoMAE uses 16 frames per window and TimeSformer uses 8. Short clips can repeat frames. Apply the checkpoint image processor, compute softmax probabilities per window and rank the arithmetic mean across windows. Window accuracy uses the video label as a proxy. Switch rate counts changes in the winning class across adjacent windows, divided by all adjacent pairs. One window has no switch rate. These measures describe temporal consistency. They do not measure action boundary localization.
+
+### Reproduce a video experiment
+
+Upload a text PDF and select **Prepare video run**, or paste a passage such as `TimeSformer action recognition on Kinetics-400 with 3 temporal windows and 40 validation clips`. The pattern-based planner proposes model, window count and sample size. Review defaults before exporting a job, standalone Python file or notebook. Model inference runs on external CPU or CUDA hardware. For the CLI use Python 3.12 and Node.
+
+```sh
+python -m pip install "torch>=2.6" transformers==4.57.3 huggingface-hub==0.36.2 safetensors numpy pillow av==19.1.0 pypdf
+node deep_paper.cjs methods.txt --video
+node deep_paper.cjs methods.txt --video --run
+python video_runner.py video-job.json --device cuda
+python video_runner.py video-job.json --video clip.mp4 --reference "high jump"
+```
+
+The CLI defaults to CPU. The last two commands use a downloaded job. Omit the job argument with the standalone export. Dataset runs download all four validation categories and use the first 1, 3 or 10 sorted filenames per class. Local runs skip the dataset and decode only video from a local MP4 with 2-3,600 frames, up to 60 seconds and 4096 x 2160 pixels. Omit the exact Kinetics-400 reference label for unscored inference. The runner downloads a revision-pinned checkpoint on first use.
+
+Import `video-result.json` into the lab to recompute metrics locally. Reports contain all class probabilities, frame timestamps, revisions and runtime details. This checks submitted scores without authenticating their origin. The repository includes the two reports in `video_pilots` and excludes source media.
 
 ## Speech recognition and audio classification
 
