@@ -46,6 +46,7 @@ if(!current){
   action(demos,'Speech lab',()=>speech23.open())
   action(demos,'Video lab',()=>video24.open())
   action(demos,'Detection lab',()=>detection25.open())
+  action(demos,'3D vision lab',()=>spatial26.open())
   action(demos,'Forecasting lab',()=>forecast22.open())
   action(demos,'Graph lab',()=>graph21.open())
   action(demos,'RL lab',()=>rl20.open())
@@ -59,6 +60,7 @@ function toolsMenu(){
     ['Speech lab','Compare Whisper and Wav2Vec2, score transcripts and classify spoken commands.',()=>speech23.open()],
     ['Video lab','Inspect VideoMAE and TimeSformer predictions over time.',()=>video24.open()],
     ['Detection lab','Compare YOLOX, DETR, Mask R-CNN and SAM on COCO.',()=>detection25.open()],
+    ['3D vision lab','Rotate point clouds, compare depth maps and inspect NeRF reconstruction.',()=>spatial26.open()],
     ['Forecasting lab','Compare LSTM, GRU, Temporal Fusion Transformer and PatchTST forecasts across horizons.',()=>forecast22.open()],
     ['Graph learning lab','GCN, GAT and GraphSAGE on Cora and CiteSeer. Inspect node labels and predicted links.',()=>graph21.open()],
     ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
@@ -202,6 +204,13 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'strong','Object detection and instance segmentation')
     addEl(card,'p',detection.issues.join('. ')||detection.config.model+' / '+detection.config.count+' images')
     action(toolbar(card),'Prepare detection run',()=>detection25.open(passage),'primary')
+  }
+  const spatial=spatial26.infer(passage)
+  if(spatial.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','3D vision and reconstruction')
+    addEl(card,'p',spatial.issues.join('. ')||spatial.config.model+' / '+spatial.defaults.join(' / '))
+    action(toolbar(card),'Prepare spatial run',()=>spatial26.open(passage),'primary')
   }
   const forecast=forecast22.infer(passage)
   if(forecast.detected){

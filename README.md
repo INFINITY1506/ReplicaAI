@@ -1,6 +1,36 @@
-# ReplicaAI · Phase 25
+# ReplicaAI · Phase 26
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## 3D vision and reconstruction
+
+Open **3D vision lab** to rotate ModelNet40 examples, inspect predicted and reference depth, and explore held-out NeRF renders and reconstructed surfaces. Upload a text PDF and select **Prepare spatial run**, or paste methods such as `PointNet++ classification on ModelNet40 with 512 points for 12 epochs, seed 42`. Pattern matching identifies a protocol and proposed settings. Check defaults before running. These compact experiments use one seed and do not establish published benchmark performance.
+
+| Experiment | Held-out data | Recorded CUDA results |
+| --- | --- | --- |
+| PointNet | 2,468 ModelNet40 shapes | 87.93% top-1, 98.62% top-5 |
+| PointNet++ | Same shapes and samples | 86.55% top-1, 98.58% top-5 |
+| Depth Anything V2 Metric Indoor Small | First 32 NYU validation images | 0.841 m RMSE, 0.277 AbsRel, 49.84% delta-1 |
+| Compact NeRF | 8 unseen synthetic views | 28.00 dB PSNR, 0.0377 Chamfer, 76.03% F-score |
+
+**Point classification.** Train from scratch on all 9,840 training shapes in the [ModelNet40 point dataset](https://huggingface.co/datasets/jxie/modelnet40-2048). Sample 512 XYZ points without replacement per shape, center and normalize to unit radius, then augment training inputs with scaling and jitter. The [PointNet](https://arxiv.org/abs/1612.00593) variant uses learned input and feature transforms and global max pooling. The [PointNet++](https://arxiv.org/abs/1706.02413) variant uses farthest-point sampling and two neighborhood levels (64 and 16 centers, radii 0.30 and 0.65, up to 32 and 24 neighbors). Neighborhoods are precomputed before augmentation. Both use AdamW, learning rate 0.001 with cosine decay, batches of 64 and 4, 12 or 24 epochs. The comparison uses the final epoch at 12 epochs and seed 42. Example previews are quantized to 0.001 normalized units.
+
+**Depth.** Evaluate the frozen [metric indoor checkpoint](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf) on the first 4, 32 or 128 [NYU Depth V2 validation pairs](https://huggingface.co/datasets/train-org/nyu-depth-v2-val). Bicubic resize to 640 x 480 and clip predictions to 0.001 through 10 meters. Use finite reference pixels above 0.001 m through 10 m without cropping or scale alignment. Report pixel-weighted root mean squared error, mean absolute relative error and fraction with prediction/reference ratio in either direction below 1.25. The demo samples 80 x 60 depth values in centimeters for display.
+
+**Reconstruction.** Train a small [neural radiance field](https://arxiv.org/abs/2003.08934) on a calibrated three-sphere scene using 24 RGB views, 1,024 random rays per step, 64 samples per ray and 200, 1,200 or 3,000 steps of Adam. It uses positional encoding, view-dependent color and volume rendering. The pilot uses 1,200 steps. Compute PSNR from pooled RGB MSE over eight 64 x 64 held-out views. Back-project conditional expected ray depth where opacity reaches 0.5 and compare to analytic first intersections from the same cameras. Chamfer is the average of both directed mean Euclidean nearest-neighbor distances, without squaring. F-score uses a 0.05 scene-unit tolerance. These measures cover visible surfaces only. Reports include directed distances and a decimated preview. The runner exports both full clouds as PLY.
+
+### Reproduce a 3D experiment
+
+Use Python 3.12 and Node. Select CUDA for training when available. CPU is the CLI default.
+
+```sh
+python -m pip install torch==2.9.1 transformers==4.57.3 huggingface-hub==0.36.2 safetensors numpy scipy pyarrow pillow pypdf
+node deep_paper.cjs methods.txt --3d
+node deep_paper.cjs methods.txt --3d --run --cuda
+python spatial_runner.py spatial-job.json --device cuda
+```
+
+The last example uses a downloaded job. Omit the JSON argument with the standalone export. The notebook downloads dependencies and packages the results. ModelNet40 and depth runs download pinned data and depth weights as needed. NeRF generates the scene locally. New runs execute outside Render. Training runs save model.pt. Import spatial-result.json to recompute scores from submitted predictions, error totals or distances. This checks arithmetic without authenticating the input or retraining. GPU results can vary between runs.
 
 ## Object detection and instance segmentation
 

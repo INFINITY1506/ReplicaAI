@@ -30,6 +30,7 @@ jobs:
       - run: node deploy/test-speech.cjs
       - run: node deploy/test-video.cjs
       - run: node deploy/test-detection.cjs
+      - run: node deploy/test-spatial.cjs
       - run: node deploy/test-forecast.cjs
 
   container:
