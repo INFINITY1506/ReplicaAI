@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Speech lab',()=>speech23.open())
   action(demos,'Forecasting lab',()=>forecast22.open())
   action(demos,'Graph lab',()=>graph21.open())
   action(demos,'RL lab',()=>rl20.open())
@@ -53,6 +54,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Speech lab','Compare Whisper and Wav2Vec2, score transcripts and classify spoken commands.',()=>speech23.open()],
     ['Forecasting lab','Compare LSTM, GRU, Temporal Fusion Transformer and PatchTST forecasts across horizons.',()=>forecast22.open()],
     ['Graph learning lab','GCN, GAT and GraphSAGE on Cora and CiteSeer. Inspect node labels and predicted links.',()=>graph21.open()],
     ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
@@ -176,6 +178,13 @@ function reviewPaper(section=null,proposal=null){
   const diffusion=diffusion19.infer(passage)
   const rl=rl20.infer(passage)
   const graph=graph21.infer(passage)
+  const speech=speech23.infer(passage)
+  if(speech.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Audio and speech recognition')
+    addEl(card,'p',speech.issues.join('. ')||speech.config.model+' / '+speech.config.split)
+    action(toolbar(card),'Prepare speech run',()=>speech23.open(passage),'primary')
+  }
   const forecast=forecast22.infer(passage)
   if(forecast.detected){
     const card=addEl(root,'div','','source')

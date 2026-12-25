@@ -15,6 +15,8 @@ ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js'
 ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
 ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
 ASSETS['deep_examples.json'] = ROOT / 'deep_examples.json'
+ASSETS.update({name:ROOT/name for name in ('speech.js','speech_runner.py')})
+ASSETS.update({p.name:p for p in (ROOT/'speech_pilots').glob('*') if p.suffix in ('.json','.wav')})
 ASSETS.update({name:ROOT/name for name in ('forecast.js','forecast_runner.py','graph.js','graph_runner.py','rl.js','rl_runner.py','diffusion.js','diffusion_runner.py')})
 for dataset in ('ETTh1','ETTh2'):
     for model in ('LSTM','GRU','TFT','PatchTST'):
@@ -76,7 +78,7 @@ def install(app, experiment, cpu_lock):
     def demo_asset(name):
         if name not in ASSETS or not ASSETS[name].is_file():
             abort(404)
-        mime = 'text/javascript' if name.endswith(('.js', '.mjs')) else (
+        mime = 'audio/wav' if name.endswith('.wav') else 'text/javascript' if name.endswith(('.js', '.mjs')) else (
             'application/wasm' if name.endswith('.wasm') else None)
         return send_file(ASSETS[name], mimetype=mime)
 

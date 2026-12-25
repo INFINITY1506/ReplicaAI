@@ -5,6 +5,8 @@
 !/deep_examples.json
 !/llm_example.json
 !/vision_example.json
+!speech_pilots/*.json
+!speech_pilots/*.wav
 !forecast_pilots/*.json
 !graph_pilots/*.json
 !rl_pilots/*/rl-result.json

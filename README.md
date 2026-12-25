@@ -1,6 +1,36 @@
-# ReplicaAI · Phase 22
+# ReplicaAI · Phase 23
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Speech recognition and audio classification
+
+Open **Speech lab** to compare transcriptions, hear 19 selected recordings, inspect spoken keyword predictions and calculate word error rate (WER). Upload a text PDF or paste methods, then select **Prepare speech run**. Pattern matching proposes a checkpoint, split, clip count and seed. Review defaults and resolve ambiguous settings before exporting. The demo recomputes saved scores in the browser. It cannot authenticate imported predictions. Run new inference on your own CPU or CUDA machine using the notebook or Python export. No training or private audio upload is required.
+
+| Frozen English recognizer | test-clean WER | test-other WER |
+| --- | ---: | ---: |
+| Whisper Tiny.en | 6.20% | 12.27% |
+| Whisper Base.en | 3.95% | 9.77% |
+| Wav2Vec2 Base 960h | 3.24% | 8.65% |
+
+Each CUDA pilot used the same 128 clips per split across models (2,531 and 2,486 reference words respectively). Shuffle with Python seed 42 and skip recordings longer than 30 seconds before taking 16, 128 or 512 eligible clips. Whisper uses greedy decoding capped at 256 new tokens. Wav2Vec2 uses greedy CTC. Lowercase, normalize right curly apostrophes, keep ASCII alphanumeric words with internal apostrophes, and leave numbers unexpanded. Corpus WER divides total substitutions, deletions and insertions by total reference words. Lower is better. These subset scores depend on normalization and sampling and are unsuitable for full leaderboard comparisons.
+
+Wav2Vec2 SUPERB KS scored **96.43% accuracy and 96.45% macro F1** across all 3,081 test recordings. The classifier maps predictions by class name to ten commands plus silence and unknown. Rows of the confusion matrix are references in the order listed in `speech_runner.py`. Other audio categories and multilingual recognition are outside this protocol.
+
+### Reproduce locally
+
+With Python 3.12 and Node, save a methods passage such as `Whisper Base speech recognition on LibriSpeech test-other with 128 clips and seed 42`. The first run downloads revision-pinned model and dataset files from Hugging Face. Allow space for the entire test shard even for small runs.
+
+```sh
+python -m pip install "torch>=2.6" transformers==4.57.3 huggingface-hub==0.36.2 safetensors numpy scipy soundfile==0.13.1 pyarrow pypdf
+node deep_paper.cjs methods.txt --speech
+node deep_paper.cjs methods.txt --speech --run
+python speech_runner.py speech-job.json --device cuda
+python speech_runner.py speech-job.json --wav clip.wav --reference "turn on the light"
+```
+
+The CLI defaults to CPU and saves a job and results under a fresh replica23 directory. The last two examples use an exported job. The standalone Python export embeds its job, so omit the JSON argument. Local recordings accept mono or stereo at 8–96 kHz, from 50 ms to 30 seconds for ASR or one second for keywords. Provide a keyword class or transcript as the optional reference. Without it the runner returns an unscored prediction. Reports in `speech_pilots` record checkpoint and dataset revisions, runtime, clip IDs and predictions.
+
+Audio and transcripts are from [LibriSpeech](https://www.openslr.org/12/) by Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur and [Speech Commands](https://research.google/blog/launching-the-speech-commands-dataset/) by Pete Warden / Google via [SUPERB](https://huggingface.co/datasets/superb/superb), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected recordings were decoded to mono 16 kHz PCM. Sample filenames identify the split and zero-based report row.
 
 ## Time-series forecasting reproduction
 
