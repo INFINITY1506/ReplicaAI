@@ -40,7 +40,7 @@ grep -q 'data-demo' <<< "$demo"
 grep -q '/demo/assets/tools.js' <<< "$demo"
 grep -q '/demo/assets/lab.js' <<< "$demo"
 test "$(curl -s -o /dev/null -w '%{http_code}' -H "$host" "$url/demo/openml/id/invalid")" = 400
-for asset in deep.js deep_examples.json deep_runner.py datasets.js lab.js lab-worker.js replay.py pyodide.asm.wasm; do
+for asset in llm.js llm_example.json llm_runner.py deep.js deep_examples.json deep_runner.py datasets.js lab.js lab-worker.js replay.py pyodide.asm.wasm; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done
 curl -fsS -H "$host" "$url/demo/assets/pdf.worker.mjs" -o /dev/null

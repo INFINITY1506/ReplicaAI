@@ -22,6 +22,7 @@ jobs:
       - run: node deploy/test-lab.cjs
       - run: node deploy/test-datasets.cjs
       - run: node deploy/test-deep.cjs
+      - run: node deploy/test-llm.cjs
 
   container:
     runs-on: ubuntu-latest

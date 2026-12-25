@@ -43,10 +43,12 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Language model lab',()=>llm17.open())
 }
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Language model lab','Generative QA, instruction tuning, QLoRA and automatic model selection.',()=>llm17.open()],
     ['Deep learning lab','PyTorch and TensorFlow · Hugging Face vision and NLP · external GPU runs.',()=>deep15.open()],
     ['Custom data lab','Run classification, regression and clustering with a dataset from the paper.',()=>lab13.open()],
     ['Paper analysis','Upload a PDF or paste text, find evidence and extract experiment settings.',paperInput],
@@ -159,7 +161,14 @@ function reviewPaper(section=null,proposal=null){
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
   const deep=deep15.infer(passage)
-  if(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length){
+  const llm=llm17.infer(passage)
+  if(llm.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Generative language model · external GPU')
+    addEl(card,'p',Object.values(llm.config).slice(0,3).join(' · ')||'Review the proposed training job.')
+    action(toolbar(card),'Prepare LLM run',()=>llm17.open(passage),'primary')
+  }
+  if(!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Deep learning · external GPU')
     addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')

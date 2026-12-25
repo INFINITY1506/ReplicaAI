@@ -1,6 +1,32 @@
-# ReplicaAI · Phase 16
+# ReplicaAI · Phase 17
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Generative language model reproduction
+
+Open **Language model lab → View GPU pilot** for a recorded run that requires no compute. Use **Upload paper → Analyze paper → Prepare LLM run** for supported methods. Review extracted settings and the source licenses. Export a notebook or standalone trainer for a BF16-capable NVIDIA CUDA runtime. Render hosts the interface and archived report. It never provisions GPU instances. GPU time and network transfers may incur costs.
+
+Phase 17 supports three pinned instruction checkpoints from Hugging Face. They are SmolLM2-135M-Instruct, SmolLM2-360M-Instruct and Qwen2.5-0.5B-Instruct. Each job uses the checkpoint chat template and trains query and value adapters with AdamW, dropout 0.05 and alpha twice the rank. Training loss includes the reference response and end token. Prompt and padding tokens are masked. Precision choices are double-quantized NF4 QLoRA, 8-bit LoRA and BF16 LoRA. Only the NF4 OpenBookQA workflow has completed a GPU pilot here.
+
+| Benchmark | Validation selection | Final evaluation |
+| --- | --- | --- |
+| OpenBookQA main | Generated option letter accuracy on sampled validation questions | Sampled official test questions |
+| SQuAD v1 | Best normalized token F1 over reference answers on a disjoint portion of training contexts | Sampled official development contexts with exact match and F1 |
+
+**Auto** fits all three models sequentially on identical examples, ranks by validation score, breaks F1 ties by exact match and remaining ties by catalog order. The winning adapter is reloaded before the held-out split is sampled and scored. A fixed model skips the comparison. Generation is greedy with up to four tokens for multiple choice or 24 tokens for extraction. Pilot sizes are 128 train, 32 validation and 64 held-out examples. Extended sizes are 512, 128 and 256. Each subset uses unique question stems or contexts, prompts up to 1,100 characters and answers up to 90 characters. These are sampled template experiments. Pretraining overlap is unknown and a paper's original protocol may differ.
+
+For a local GPU use Python 3.12 with CUDA-enabled PyTorch, Node.js and the following packages. Use a dedicated environment. Review the job in preview mode before adding **--run**. Replace the example with a readable methods PDF or text excerpt. The parser stops for detected conflicts and missing required values. Use **--select** to explicitly request all three models and **--extended** to increase the sample size.
+
+```sh
+python -m pip install pypdf transformers==4.57.3 peft==0.18.0 bitsandbytes==0.49.1 accelerate==1.12.0 huggingface-hub==0.36.2 "pyarrow>=17"
+echo "OpenBookQA with automatic model selection. QLoRA NF4 rank 8, batch size 4, learning rate 0.0002, 1 epoch, seed 42." > methods.txt
+node deep_paper.cjs methods.txt --llm
+node deep_paper.cjs methods.txt --llm --run
+```
+
+Local jobs save a report and the selected adapter in a fresh directory. The exported trainer accepts `python replica17.py --save-to adapter` and writes `llm-result.json`. Keep the adapter with its revision and job settings. Reload it using the corresponding frozen base model at the original precision. The optional `--ssh gpu-host` mode needs a preconfigured trusted host with dependencies and returns only the report. No automatic training runs on upload.
+
+Import the JSON in the lab to review validation rankings and per-example generated outputs. The importer checks selection and reported totals, but cannot independently verify predictions against the source or authenticate a run. Review outputs for sensitive text before sharing. [Recorded GPU results](llm_example.json) include generated option letters. Qwen won on validation (16/32), then scored 36/64 on held-out questions. These results make no claim of reproducing a particular publication.
 
 ## Transformer fine-tuning and validation search
 

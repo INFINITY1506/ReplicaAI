@@ -79,6 +79,7 @@ def home():
                             '<script src="/demo/assets/investigate.js"></script>'
                             '<script src="/demo/assets/datasets.js"></script>'
                             '<script src="/demo/assets/deep.js"></script>'
+                            '<script src="/demo/assets/llm.js"></script>'
                             '<script src="/demo/assets/lab.js"></script></html>')
     return workspace()
 

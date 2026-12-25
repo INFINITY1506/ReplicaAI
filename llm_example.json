@@ -1,0 +1,484 @@
+{
+  "schema": "replicaai.llm.1",
+  "config": {
+    "model": "Auto",
+    "benchmark": "OpenBookQA",
+    "mode": "QLoRA NF4",
+    "size": "Pilot",
+    "batch": 4,
+    "rank": 8,
+    "lr": 0.0002,
+    "epochs": 1,
+    "seed": 42
+  },
+  "data": {
+    "repository": "allenai/openbookqa",
+    "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+    "files": {
+      "train": "98148f8a54e62eb862346a75192d5fb824d6cbb68f2f59aecd793d39ecb5cd8b",
+      "validation": "35370b9cfee8c1ff325ccc74adc434d12c47ca0ac3244aa87f3fa77069285206",
+      "test": "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3"
+    },
+    "splits": {
+      "train": {
+        "count": 128,
+        "idsSHA256": "48e44c996ae921c258568ed9d123250c684480c55dc5442e5434975152ae30f6"
+      },
+      "validation": {
+        "count": 32,
+        "idsSHA256": "6facee83506a8d208fa53fb9b7c4b75a0b2cf717c524ba34870c321aae030917"
+      },
+      "heldout": {
+        "count": 64,
+        "idsSHA256": "b6615fcacd998d4d1b8509fbc68e4309ffb5482d3ab4c490d2fe774f4e78fb45"
+      }
+    }
+  },
+  "candidates": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "answerLoss": [
+        2.3775650542229414
+      ],
+      "validation": {
+        "count": 32,
+        "exact": 0.3125,
+        "f1": 0.3125
+      },
+      "trainable": 460800,
+      "peakMiB": 1090
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "sha256": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e",
+      "answerLoss": [
+        1.3126401919871569
+      ],
+      "validation": {
+        "count": 32,
+        "exact": 0.34375,
+        "f1": 0.34375
+      },
+      "trainable": 819200,
+      "peakMiB": 1668
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "answerLoss": [
+        0.7848870232701302
+      ],
+      "validation": {
+        "count": 32,
+        "exact": 0.5,
+        "f1": 0.5
+      },
+      "trainable": 540672,
+      "peakMiB": 2889
+    }
+  ],
+  "selected": 2,
+  "test": {
+    "count": 64,
+    "exact": 0.5625,
+    "f1": 0.5625
+  },
+  "predictions": [
+    {
+      "id": "7-1132",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "7-976",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-655",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1955",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "508",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-491",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-520",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-35",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1215",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "385",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "7-732",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-548",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "7-140",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-528",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1334",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-29",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "8-97",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "406",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1161",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "3",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-727",
+      "response": "D",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "7-262",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "8-367",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "8-240",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-322",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "8-409",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-993",
+      "response": "D",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-187",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "1095",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "7-171",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-1030",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-877",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "761",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "1180",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-51",
+      "response": "D",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-298",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "57",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1923",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "8-57",
+      "response": "D",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-942",
+      "response": "D",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-813",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "395",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "8-333",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "8-135",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "1780",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "7-107",
+      "response": "D",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-73",
+      "response": "D",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-550",
+      "response": "D",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "9-575",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-510",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "326",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-464",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-523",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "1712",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "695",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "8-130",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "7-769",
+      "response": "D",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "8-378",
+      "response": "D",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-393",
+      "response": "A",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "7-710",
+      "response": "B",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "48",
+      "response": "C",
+      "exact": 1.0,
+      "f1": 1.0
+    },
+    {
+      "id": "9-686",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "266",
+      "response": "A",
+      "exact": 0.0,
+      "f1": 0.0
+    },
+    {
+      "id": "7-1159",
+      "response": "B",
+      "exact": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "seconds": 40.88,
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 5080",
+    "torch": "2.12.0.dev20260302+cu128",
+    "transformers": "4.57.3",
+    "peft": "0.18.0",
+    "bitsandbytes": "0.49.1"
+  }
+}

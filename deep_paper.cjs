@@ -3,6 +3,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const api=require('./deep.js')
+const llm=require('./llm.js')
 const python=process.env.REPLICA_PYTHON||'python'
 function call(args,opts={}){
   const res=spawnSync(python,args,{...opts,encoding:'utf8',maxBuffer:3000000})
@@ -11,6 +12,11 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--llm')||llm.infer(text).detected){
+    if(args.some(s=>['--cpu','--tune','--full'].includes(s)))throw Error('LLM runs require CUDA. Use --extended or --select.')
+    return llm.plan(text,args)
+  }
+  if(args.includes('--extended')||args.includes('--select'))throw Error('Use --llm for a language model job.')
   const {config,issues}=api.infer(text)
   if(issues.length)throw Error(issues.join('. '))
   const required=['dataset','architecture','framework','epochs','optimizer','batch','lr','seed']
@@ -32,7 +38,7 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
@@ -40,7 +46,16 @@ function main([file,...args]){
   const config=plan(text,args)
   console.log(JSON.stringify(config,null,2))
   if(!args.includes('--run'))return
-  const folder=fs.mkdtempSync(path.resolve('replica15-'))
+  const generative=!!config.benchmark
+  const folder=fs.mkdtempSync(path.resolve(generative?'replica17-':'replica15-'))
+  if(generative){
+    const job=path.join(folder,'llm-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    console.log('Instruction run in',folder)
+    call([path.join(__dirname,'llm_runner.py'),job,'--output',path.join(folder,'llm-result.json'),
+      ...(host?['--ssh',host]:['--save-to',path.join(folder,'adapter')])],{stdio:'inherit'})
+    return
+  }
   const job=path.join(folder,'deep-job.json')
   fs.writeFileSync(job,JSON.stringify(config,null,2))
   console.log('Template run in',folder)
