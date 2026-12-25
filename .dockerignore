@@ -5,6 +5,8 @@
 !/deep_examples.json
 !/llm_example.json
 !/vision_example.json
+!diffusion_pilot/*.png
+!diffusion_pilot/diffusion-result.json
 !/requirements-production.txt
 !/requirements-validation.txt
 !semantic_run/results.json

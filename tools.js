@@ -43,12 +43,14 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Diffusion lab',()=>diffusion19.open())
   action(demos,'Multimodal lab',()=>vision18.open())
   action(demos,'Language model lab',()=>llm17.open())
 }
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Diffusion lab','Stable Diffusion text-to-image generation, FID and CLIPScore.',()=>diffusion19.open()],
     ['Multimodal lab','CLIP retrieval, LLaVA captioning and visual question answering.',()=>vision18.open()],
     ['Language model lab','Generative QA, instruction tuning, QLoRA and automatic model selection.',()=>llm17.open()],
     ['Deep learning lab','PyTorch and TensorFlow · Hugging Face vision and NLP · external GPU runs.',()=>deep15.open()],
@@ -165,7 +167,14 @@ function reviewPaper(section=null,proposal=null){
   const deep=deep15.infer(passage)
   const llm=llm17.infer(passage)
   const vision=vision18.infer(passage)
-  if(vision.detected){
+  const diffusion=diffusion19.infer(passage)
+  if(diffusion.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Text to image / Stable Diffusion 1.5')
+    addEl(card,'p','Review the proposed DDIM settings and evaluation sample.')
+    action(toolbar(card),'Prepare diffusion run',()=>diffusion19.open(passage),'primary')
+  }
+  if(vision.detected&&!diffusion.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Vision and language · frozen evaluation')
     addEl(card,'p',vision.task||'Review the proposed task.')

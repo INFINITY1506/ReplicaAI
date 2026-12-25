@@ -1,0 +1,99 @@
+{
+  "schema": 19,
+  "config": {
+    "prompt": "",
+    "count": 8,
+    "steps": 25,
+    "seed": 42,
+    "guidance": 7.5
+  },
+  "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+  "scheduler": "DDIM",
+  "resolution": 512,
+  "clip": "openai/clip-vit-base-patch32",
+  "clipRevision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "inceptionSHA256": "f58cb9b6ec323ed63459aa4fb441fe750cfe39fafad6da5cb504a16f19e958f4",
+  "dataset": [
+    "jxie/flickr8k",
+    "56f58c967835f7c508d684f36bd7897cca9d7634",
+    "data/test-00000-of-00001-42a2661d12c73e48.parquet",
+    "caption_0"
+  ],
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 5080",
+    "torch": "2.12.0.dev20260302+cu128",
+    "transformers": "4.57.3",
+    "diffusers": "0.36.0"
+  },
+  "rows": [
+    {
+      "id": 0,
+      "prompt": "The dogs are in the snow in front of a fence .",
+      "seed": 42,
+      "file": "image-000.png",
+      "sha256": "8e419a39f9f9a990ba5b41059b2d50f0fe4bddf091e03b4644f4f19340f0fbfe",
+      "cosine": 0.2916969060897827
+    },
+    {
+      "id": 1,
+      "prompt": "a brown and white dog swimming towards some in the pool",
+      "seed": 43,
+      "file": "image-001.png",
+      "sha256": "709ea2ac6501023514183b206787847937b5741b98702c503f829de1ed0dbda1",
+      "cosine": 0.34113046526908875
+    },
+    {
+      "id": 5,
+      "prompt": "A brown dog running",
+      "seed": 44,
+      "file": "image-002.png",
+      "sha256": "8187bc9a6a24fdfd5460dfeead0ae6638d464b908eb427975a9947194ac7860a",
+      "cosine": 0.3193051218986511
+    },
+    {
+      "id": 7,
+      "prompt": "A dog with its mouth opened .",
+      "seed": 45,
+      "file": "image-003.png",
+      "sha256": "c61ff90410ce8d250e0d55d8dc87cd06e8ac47b94e43417f344d36ec7c939d8a",
+      "cosine": 0.27391260862350464
+    },
+    {
+      "id": 8,
+      "prompt": "A black dog emerges from the water onto the sand , holding a white object in its mouth .",
+      "seed": 46,
+      "file": "image-004.png",
+      "sha256": "1758ea3ad2d6ea22cedf2dfd4f2e844e30b49e465a77aa87ca2bd8d636a3d94b",
+      "cosine": 0.39730221033096313
+    },
+    {
+      "id": 12,
+      "prompt": "A dog lays on a mattress on the porch .",
+      "seed": 47,
+      "file": "image-005.png",
+      "sha256": "6d641c689e41bcb94845bf6fdf20b7dcd2fbcdee772347a925bacf8ff024e126",
+      "cosine": 0.3310336768627167
+    },
+    {
+      "id": 16,
+      "prompt": "A dog with a Frisbee in front of a brown dog .",
+      "seed": 48,
+      "file": "image-006.png",
+      "sha256": "d8ef5645717719937fbf9ec821dd7b5b9c7058f38ae2538fb75fc4a2616e930f",
+      "cosine": 0.2862682044506073
+    },
+    {
+      "id": 18,
+      "prompt": "A big dog chases a little dog on the grass .",
+      "seed": 49,
+      "file": "image-007.png",
+      "sha256": "b80308b6578f60cbf70a85d7a9cd6cda4b430b854d022af37fb1c291620ef9a5",
+      "cosine": 0.3173049986362457
+    }
+  ],
+  "metrics": {
+    "fid": 271.1489898389934,
+    "clipScore": 31.9744274020195
+  }
+}

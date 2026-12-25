@@ -15,6 +15,11 @@ ASSETS = {name: ROOT / name for name in ('tools.js', 'code.js', 'investigate.js'
 ASSETS.update({name: ROOT / 'pdfjs' / name for name in ('pdf.mjs', 'pdf.worker.mjs', 'LICENSE')})
 ASSETS['rankings.json'] = ROOT / 'semantic_run/results.json'
 ASSETS['deep_examples.json'] = ROOT / 'deep_examples.json'
+ASSETS.update({name:ROOT/name for name in ('diffusion.js','diffusion_runner.py')})
+ASSETS['diffusion_example.json'] = ROOT / 'diffusion_pilot/diffusion-result.json'
+for i in range(8):
+    image_name = f'image-{i:03d}.png'
+    ASSETS[image_name] = ROOT / 'diffusion_pilot' / image_name
 ASSETS.update({name:ROOT/name for name in ('vision.js','vision_runner.py','vision_example.json','llm.js','llm_runner.py','llm_example.json')})
 ASSETS.update({name:ROOT/name for name in ('deep.js','deep_runner.py','datasets.js','lab.js','lab-worker.js','replay.py')})
 RUNTIME = ROOT / 'runtime13'

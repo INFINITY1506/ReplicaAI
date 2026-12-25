@@ -1,6 +1,33 @@
-# ReplicaAI · Phase 18
+# ReplicaAI · Phase 19
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Generative image reproduction
+
+Open **Diffusion lab → View GPU pilot** for the generated gallery and scores. Upload a paper and select **Prepare diffusion run** or use a short methods excerpt. Confirm the settings before exporting a CUDA notebook or evaluator. Generation runs on the machine executing the export. The public site does not host a GPU. Custom prompts are included in exported files and reports.
+
+The template uses frozen [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) with the checkpoint safety checker, FP16, 512 × 512 and deterministic DDIM sampling (eta zero). Review the model license and usage restrictions. The planner recognizes steps, guidance, initial seed and sample count by pattern matching. It defaults to 25 steps, guidance 7.5, seed 42 and 8 pairs. Other models, schedulers, training protocols and datasets require separate implementations.
+
+For CLI use install PyTorch 2.8+ with CUDA on Python 3.12, then run the following in a fresh environment with Node available.
+
+```sh
+pip install diffusers==0.36.0 transformers==4.57.3 huggingface-hub==0.36.2 accelerate==1.12.0 safetensors pillow numpy pyarrow
+echo "Stable Diffusion 1.5 on Flickr8k, 8 images, 25 DDIM steps, guidance 7.5, seed 42" > methods.txt
+node deep_paper.cjs methods.txt --diffusion
+# Explicit execution downloads checkpoints and the reference shard
+node deep_paper.cjs methods.txt --diffusion --run
+```
+
+Alternatively run the exported standalone file with `python diffusion_runner.py`. The output directory contains generated PNGs, a JSON report and, for paired runs, Inception features. Import **diffusion-result.json** to check settings and CLIPScore arithmetic in the browser. Scores in imported files are unauthenticated.
+
+| RTX 5080 pilot | CLIPScore ↑ | FID ↓ |
+| --- | ---: | ---: |
+| 8 pairs | 31.97 | 271.15 |
+| 32 pairs | 33.03 | 218.32 |
+
+Each paired run uses the first 8 or all 32 fixed dog-related test row IDs in `diffusion_runner.py` from [Flickr8k](https://huggingface.co/datasets/jxie/flickr8k), caption_0, and seed + row position. The first eight generated PNGs matched byte for byte on this machine. Hardware or library changes may affect results. Sample sizes are too small for model rankings or comparison with full benchmark FID. Do not interpret the difference across sample sizes as improvement.
+
+CLIPScore is 100 times mean cosine similarity clamped below at zero using [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32). FID uses 2048-dimensional NVIDIA Inception features, internal resizing and unbiased sample covariances. The low-rank calculation uses singular values of the centered cross-product. CI verifies the archived PNG hashes and independently checks FID on saved features with a covariance square root. Single custom prompts produce CLIPScore only.
 
 ## Multimodal reproduction
 

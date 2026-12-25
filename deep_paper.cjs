@@ -3,6 +3,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const api=require('./deep.js')
+const diffusion=require('./diffusion.js')
 const vision=require('./vision.js')
 const llm=require('./llm.js')
 const python=process.env.REPLICA_PYTHON||'python'
@@ -13,6 +14,9 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--diffusion')||(!args.includes('--vision')&&!args.includes('--llm')&&diffusion.infer(text).detected)){
+    return diffusion.plan(text,args)
+  }
   if(args.includes('--vision')||(!args.includes('--llm')&&vision.infer(text).detected)){
     return vision.plan(text,args)
   }
@@ -42,12 +46,25 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
+  if(config.prompt!==undefined){
+    if(host)throw Error('Run the exported diffusion evaluator directly on the external host')
+    console.log('Stable Diffusion 1.5 / DDIM / 512 x 512 / Flickr8k dog subset')
+    console.log(JSON.stringify(config,null,2))
+    const defaults=diffusion.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica19-'))
+    const job=path.join(folder,'diffusion-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'diffusion_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
   console.log(JSON.stringify(config,null,2))
   if(config.task&&host)throw Error('Run the exported vision script directly on your external host')
   if(!args.includes('--run'))return
