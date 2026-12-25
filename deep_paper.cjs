@@ -3,6 +3,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const api=require('./deep.js')
+const graph=require('./graph.js')
 const rl=require('./rl.js')
 const diffusion=require('./diffusion.js')
 const vision=require('./vision.js')
@@ -15,6 +16,9 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--graph')||(!args.some(x=>['--vision','--llm','--diffusion','--rl'].includes(x))&&graph.infer(text).detected)){
+    return graph.plan(text,args)
+  }
   if(args.includes('--rl')||(!args.some(x=>['--vision','--llm','--diffusion'].includes(x))&&rl.infer(text).detected)){
     return rl.plan(text,args)
   }
@@ -42,7 +46,7 @@ function plan(text,args){
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -50,12 +54,25 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
+  if(config.model && config.task){
+    if(host)throw Error('Run the exported graph trainer on the external host')
+    console.log('PyTorch Geometric / CPU / ReplicaAI split 2101')
+    console.log(JSON.stringify(config,null,2))
+    const defaults=graph.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica21-'))
+    const job=path.join(folder,'graph-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'graph_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
   if(config.algorithm){
     if(host)throw Error('Use the CPU trainer directly on your external host')
     console.log('Gymnasium / MLP / CPU / '+rl.steps(config)+' actual steps per seed')

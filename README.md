@@ -1,6 +1,44 @@
-# ReplicaAI · Phase 20
+# ReplicaAI · Phase 21
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Graph neural network reproduction
+
+Select **Graph lab → Compare pilots** to inspect all three encoders on the selected dataset and task. Choose an encoder and seed to view the confusion matrix or ROC curve and individual errors. To set up an experiment, upload a PDF and select **Prepare graph run**, or use a short methods excerpt. Review detected values and defaults. Download the CPU notebook or Python script, run outside the web server, then import `graph-result.json`.
+
+The planner recognizes GCN, GAT, GraphSAGE, Cora, CiteSeer, node classification and link prediction. It extracts explicit epochs, total hidden width, attention heads, dropout, learning rate, weight decay, seed, run count and optional paper accuracy or ROC-AUC by pattern matching. The implementation uses two full-batch PyTorch Geometric layers and Adam on CPU. Arbitrary graph loaders, sampling protocols and architectures are outside this template.
+
+Use Python 3.12, PyTorch and Node. The first run downloads the raw [Cora](https://linqs-data.soe.ucsc.edu/public/lbc/cora.tgz) or [CiteSeer](https://linqs-data.soe.ucsc.edu/public/lbc/citeseer.tgz) text archive and verifies its SHA-256. Set `REPLICA_GRAPH_CACHE` to use an existing directory of those archives.
+
+```sh
+pip install torch torch-geometric==2.7.0 scikit-learn safetensors
+echo "GAT link prediction on Cora with 32 hidden units, 4 attention heads, 80 epochs, learning rate 0.01, dropout 0.3, weight decay 0.0005, seed 42, 3 runs" > methods.txt
+node deep_paper.cjs methods.txt --graph
+node deep_paper.cjs methods.txt --graph --run
+# Substitute a saved results directory containing graph-result.json and its model files
+python graph_runner.py --replay saved-results
+```
+
+### Fixed graph protocol
+
+Feature rows are L1-normalized. Duplicate, reciprocal and self edges are collapsed or dropped. CiteSeer has 17 citation rows with missing endpoints, excluded from this 3,312-node graph. ReplicaAI uses its own split seed 2101. Published scores using different splits or preprocessing are not directly comparable.
+
+* Node classification uses the full graph for transductive message passing, 20 training labels per class, 500 validation nodes and 1,000 test nodes. The report includes accuracy and macro F1.
+* Link prediction holds out 10% of unique undirected edges each for validation and test, rounded down. Message passing uses only training positives in both directions. Equal numbers of fixed negative pairs are unique across splits and exclude every original positive. The decoder uses embedding dot products and binary cross-entropy. Evaluation uses ROC-AUC and average precision.
+* Within each seed the earliest highest validation accuracy or ROC-AUC selects the checkpoint. Test predictions are computed after selection. Reports include split hashes, validation histories, test labels and predictions. The browser recomputes metrics and checks summary consistency. This does not authenticate imported experiments.
+
+### Pilot results
+
+All runs use seeds 42–44, 80 epochs, width 32, four first-layer heads for GAT, dropout 0.3, learning rate 0.01 and weight decay 0.0005. Scores are arithmetic means over three seeds on the same split. All 36 checkpoints reproduced the original predictions on local replay.
+
+| Graph | Encoder | Node accuracy | Macro F1 | Link ROC-AUC | Average precision |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Cora | GCN | 76.90% | 76.10% | 72.32% | 74.01% |
+| Cora | GAT | 77.20% | 77.29% | 74.99% | 72.54% |
+| Cora | GraphSAGE | 76.17% | 75.02% | 71.45% | 69.41% |
+| CiteSeer | GCN | 71.10% | 66.75% | 77.63% | 78.11% |
+| CiteSeer | GAT | 70.97% | 66.57% | 81.12% | 80.66% |
+| CiteSeer | GraphSAGE | 70.37% | 66.01% | 77.21% | 76.93% |
 
 ## Reinforcement learning reproduction
 

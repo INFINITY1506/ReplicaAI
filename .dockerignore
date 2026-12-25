@@ -5,6 +5,7 @@
 !/deep_examples.json
 !/llm_example.json
 !/vision_example.json
+!graph_pilots/*.json
 !rl_pilots/*/rl-result.json
 !diffusion_pilot/*.png
 !diffusion_pilot/diffusion-result.json

@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Graph lab',()=>graph21.open())
   action(demos,'RL lab',()=>rl20.open())
   action(demos,'Diffusion lab',()=>diffusion19.open())
   action(demos,'Multimodal lab',()=>vision18.open())
@@ -51,6 +52,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Graph learning lab','GCN, GAT and GraphSAGE on Cora and CiteSeer. Inspect node labels and predicted links.',()=>graph21.open()],
     ['Reinforcement learning lab','PPO, DQN and SAC with Gymnasium, policy replay and evaluation.',()=>rl20.open()],
     ['Diffusion lab','Stable Diffusion text-to-image generation, FID and CLIPScore.',()=>diffusion19.open()],
     ['Multimodal lab','CLIP retrieval, LLaVA captioning and visual question answering.',()=>vision18.open()],
@@ -171,6 +173,13 @@ function reviewPaper(section=null,proposal=null){
   const vision=vision18.infer(passage)
   const diffusion=diffusion19.infer(passage)
   const rl=rl20.infer(passage)
+  const graph=graph21.infer(passage)
+  if(graph.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Graph learning / PyTorch Geometric')
+    addEl(card,'p',graph.issues.length?graph.issues.join('. '):[graph.config.model,graph.config.dataset,graph.config.task].join(' / '))
+    action(toolbar(card),'Prepare graph run',()=>graph21.open(passage),'primary')
+  }
   if(rl.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Reinforcement learning / Gymnasium')
