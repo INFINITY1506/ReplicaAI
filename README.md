@@ -1,6 +1,44 @@
-# ReplicaAI · Phase 26
+# ReplicaAI · Phase 27
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Robotics and embodied AI
+
+Open **Robotics lab** and select a task, training seed, policy and test episode. The replay uses recorded MuJoCo joint positions, gripper motion and block poses. Scrub to any control step or jump to the next failure. The chart compares goal distance for all policies on that same reset. The demo runs score checks in your browser. Training and fresh simulations run on an external CPU.
+
+### Fetch manipulation results
+
+For each of three seeds (42, 5042 and 10042), we trained a separate policy per task with 96 scripted demonstrations and evaluated 64 unseen resets. Each policy sees identical evaluation starts and targets. The table pools 192 trials per policy per task. Gap is the mean final 3D distance between the block center and the goal, including failures.
+
+| Policy | Push success | Push gap | Pick and place success | Pick and place gap |
+| --- | ---: | ---: | ---: | ---: |
+| Uniform random | 9/192 | 18.04 cm | 6/192 | 23.93 cm |
+| Scripted demonstrator | 185/192 | 1.23 cm | 192/192 | 0.57 cm |
+| Behavior cloning | 180/192 | 1.57 cm | 192/192 | 0.84 cm |
+| DAgger | 181/192 | 1.37 cm | 192/192 | 0.70 cm |
+
+Excluding starts already in range, behavior cloning and DAgger completed 169/181 and 170/181 pushes respectively, and both completed 186/186 pick-and-place trials. The difference on push is one trial. DAgger used additional supervision and training. These results characterize this simulator protocol with state and timing available to the policy. They do not establish real-world performance or a general advantage for either method.
+
+### Protocol
+
+- [FetchPush-v4](https://robotics.farama.org/envs/fetch/push/) and [FetchPickAndPlace-v4](https://robotics.farama.org/envs/fetch/pick_and_place/) use sparse rewards, 50 control steps and a 0.04 s interval. Success requires final distance strictly below 0.05 m. Each step beyond 0.05 m costs one reward point. We also report whether the block ever reached the goal after a step.
+- The scripted policy aligns behind the block and pushes, or approaches, grasps, lifts and moves the block to the target. The pick task measures final proximity, including holding the block at an elevated goal. It does not require release. All demonstration episodes are retained, including failures.
+- Behavior cloning (BC) regresses four normalized actions from 20 features with two 64-unit ReLU layers, Adam and mean squared error for 50 epochs. Features include relative block, gripper, initial block and goal positions, initial goal direction, finger positions, normalized time and a five-phase clock shared with the demonstrator. There is no camera or hardware control.
+- [DAgger](https://proceedings.mlr.press/v15/ross11a.html) begins with BC, runs the learner for two rounds of 24 new episodes each in the recorded trials, queries the scripted policy at each visited state and refits from the same initialization on the cumulative labels after each round. Evaluation uses the learned actions alone. All reported policies use the same task horizon.
+- For base seed s, demonstration seeds begin at s, learner rollouts at s+1000 and test episodes at s+3000. Reports record those IDs, training losses and 51 frames including reset. Frame fields are block XYZ in meters, gripper XYZ, two finger widths, wrist, elbow and shoulder XYZ in millimeters, then block quaternion (w, x, y, z) multiplied by 10,000. The browser checks paired resets and recalculates success, gap and return. This verifies arithmetic without authenticating imported trajectories.
+
+### Reproduce a robotics paper
+
+Upload a text PDF and choose **Prepare robotics run** or supply a short methods passage. The planner recognizes the supported task, algorithm, demonstration count, test episodes and seed. Review defaults before exporting. For example, save `Compare behavior cloning and DAgger in FetchPush-v4 with 96 demonstrations, 64 test episodes and seed 42.` as methods.txt. Use Node and Python 3.12 in a separate virtual environment.
+
+```sh
+python -m pip install -r requirements-robotics.txt
+node deep_paper.cjs methods.txt --robotics
+node deep_paper.cjs methods.txt --robotics --run
+python robotics_runner.py robotics-job.json
+```
+
+The last command takes a downloaded job. The standalone Python export embeds the job, so omit the JSON argument. The notebook installs its simulation dependencies and packages the output. Choose BC, DAgger or Compare with 32, 96 or 192 demonstrations and 16, 64 or 128 evaluation episodes. Each run writes a new folder containing robotics-result.json, numerical training pairs and learned weights in NPZ format. Use `load_policy` and `evaluate` from robotics_runner.py to re-evaluate weights. Numerical results can vary across simulator and CPU versions.
 
 ## 3D vision and reconstruction
 

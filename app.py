@@ -82,6 +82,7 @@ def home():
                             '<script src="/demo/assets/speech.js"></script>'
                             '<script src="/demo/assets/video.js"></script>'
                             '<script src="/demo/assets/detection.js"></script>'
+                            '<script src="/demo/assets/robotics.js"></script>'
                             '<script src="/demo/assets/spatial.js"></script>'
                             '<script src="/demo/assets/forecast.js"></script>'
                             '<script src="/demo/assets/graph.js"></script>'

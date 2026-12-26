@@ -21,6 +21,11 @@ ASSETS.update({name:ROOT/name for name in ('video.js','video_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'video_pilots').glob('*') if p.name in ('VideoMAE.json','TimeSformer.json')})
 ASSETS.update({name:ROOT/name for name in ('detection.js','detection_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'detection_pilots').glob('*') if p.name in ('YOLOXNano.json','DETR.json','MaskR-CNN.json','SAM.json')})
+ASSETS.update({name:ROOT/name for name in ('robotics.js','robotics_runner.py')})
+for task in ('FetchPush-v4','FetchPickAndPlace-v4'):
+    for suffix in ('','-5042','-10042'):
+        replay = task + suffix + '.json'
+        ASSETS[replay] = ROOT / 'robotics_pilots' / replay
 ASSETS.update({name:ROOT/name for name in ('spatial.js','spatial_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'spatial_pilots').glob('*') if p.name in ('PointNet.json','PointNetPlusPlus.json','DepthAnythingV2.json','NeRF.json')})
 ASSETS.update({name:ROOT/name for name in ('forecast.js','forecast_runner.py','graph.js','graph_runner.py','rl.js','rl_runner.py','diffusion.js','diffusion_runner.py')})

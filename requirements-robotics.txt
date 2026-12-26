@@ -1,0 +1,6 @@
+gymnasium==1.4.0
+gymnasium-robotics==1.4.3
+mujoco==4.2.0
+numpy==2.2.6
+threadpoolctl==3.8.0
+pypdf==7.4.2
