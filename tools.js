@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Multi-agent lab',()=>marl30.open())
   action(demos,'World model lab',()=>world29.open())
   action(demos,'VLA lab',()=>vla28.open())
   action(demos,'Speech lab',()=>speech23.open())
@@ -60,6 +61,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Multi-agent lab','Compare MAPPO and QMIX, test coordination and replay competitive matches.',()=>marl30.open()],
     ['World model lab','Inspect DreamerV3 forecasts, compare possible actions and replay latent planning.',()=>world29.open()],
     ['VLA lab','Replay OpenVLA actions or compare language-guided diffusion policies in simulation.',()=>vla28.open()],
     ['Speech lab','Compare Whisper and Wav2Vec2, score transcripts and classify spoken commands.',()=>speech23.open()],
@@ -184,6 +186,13 @@ function reviewPaper(section=null,proposal=null){
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
+  const multi=marl30.infer(passage)
+  if(multi.detected){
+    const card=addEl(root,'div','','source'),c=multi.config
+    addEl(card,'strong','Multi-agent reinforcement learning / PettingZoo')
+    addEl(card,'p',multi.issues.join('. ')||[c.algorithm,c.task,c.episodes+' episodes','seed '+c.seed].join(' / '))
+    action(toolbar(card),'Prepare multi-agent run',()=>marl30.open(passage),'primary')
+  }
   const world=world29.infer(passage)
   if(world.detected){
     const card=addEl(root,'div','','source')
@@ -254,7 +263,7 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',graph.issues.length?graph.issues.join('. '):[graph.config.model,graph.config.dataset,graph.config.task].join(' / '))
     action(toolbar(card),'Prepare graph run',()=>graph21.open(passage),'primary')
   }
-  if(rl.detected&&!world.detected){
+  if(rl.detected&&!world.detected&&!multi.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Reinforcement learning / Gymnasium')
     addEl(card,'p',rl.issues.length?rl.issues.join('. '):rl.config.algorithm+' on '+rl.config.env)

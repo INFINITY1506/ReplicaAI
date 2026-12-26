@@ -1,6 +1,62 @@
-# ReplicaAI · Phase 29
+# ReplicaAI · Phase 30
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Multi-agent reinforcement learning
+
+Open **Multi-agent lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Select an experiment and a training seed. Play a recorded episode, scrub to any step or jump to a missed finish or loss. The two experiments use the [PettingZoo Parallel API](https://pettingzoo.farama.org/api/parallel/) for simultaneous actions. Nine CPU pilots cover three configurations and seeds 42, 5042 and 10042. Each pilot trained for 4,096 episodes of 12 steps.
+
+### Cooperative learning and role allocation
+
+**Twin Beacons** is a custom 15-cell environment. Two agents move left, stay or move right. Each observes its position, distances to beacons at cells 2 and 12, relative teammate position and time. They share a network without player IDs or assigned goals. Each covered beacon earns 0.5, joint coverage earns another 1 and overlap costs 0.5. The shared reward also subtracts one tenth of the minimum total distance to separate beacons.
+
+Each seed uses the same 24 held-out starts. Training excludes those pairs in either order. Twelve starts place both agents on the same side of the center. Evaluation uses greedy actions with the trained network. **Hidden** replaces relative position with zero at every step. This also signals overlap, so a drop shows sensitivity to the input and cannot establish that the agents communicate.
+
+| Policy | Reached both at least once | Both at step 12 | Both at step 12 from same side | Mean team return |
+| --- | --- | --- | --- | --- |
+| Uniform random | 8/72 | 1/72 | 0/36 | −6.68 |
+| MAPPO | 71/72 | 36/72 | 19/36 | 8.38 |
+| QMIX | 70/72 | 70/72 | 34/36 | 14.08 |
+| MAPPO with teammate hidden | 9/72 | 0/72 | 0/36 | −8.00 |
+| QMIX with teammate hidden | 10/72 | 0/72 | 0/36 | −7.78 |
+
+In every successful learned finish the agent starting farther left took the left beacon. Reward shaping favors short paths. The observed allocation is specific to this geometry. MAPPO often reached both targets and moved off them, which explains the gap between first coverage and the final score. The uniform baseline uses the same samples for both methods and is counted once.
+
+### Competitive play and transfer
+
+MAPPO trains in [PettingZoo Rock Paper Scissors](https://pettingzoo.farama.org/environments/classic/rps/) with equal numbers of matches against Repeat, Cycle, Mirror and itself. The actor sees its previous move and the two most recent opponent moves. The centralized critic also sees both histories and the opponent type. Only actions taken by the learned policy enter the gradient update. Evaluation samples the policy for 24 matches per opponent per seed. Each win adds one point and each loss subtracts one.
+
+| Opponent | Training exposure | Wins | Draws | Losses | Net points |
+| --- | --- | --- | --- | --- | --- |
+| Repeat | Seen | 766 | 25 | 73 | +693 |
+| Cycle | Seen | 704 | 127 | 33 | +671 |
+| Mirror | Seen | 576 | 225 | 63 | +513 |
+| Self-play | Seen | 4 | 854 | 6 | −2 |
+| Reverse | Held out | 25 | 532 | 307 | −282 |
+| Uniform random | Held out | 316 | 266 | 282 | +34 |
+
+The model exploited the familiar cycle but struggled when its direction reversed. Self-play produced mostly draws. These are small simulations with repeated starts and correlated rounds. They provide no general ranking of the two algorithms or evidence of a game-theoretic equilibrium.
+
+### Training and reproduction
+
+The runner contains compact PyTorch implementations of [MAPPO](https://arxiv.org/abs/2103.01955) and [QMIX](https://proceedings.mlr.press/v80/rashid18a.html). Both use two 64-unit hidden layers, a discount of 0.96 and batches of 32 episodes. MAPPO uses a shared actor, a centralized critic, generalized advantage estimation with λ = 0.95, five epochs and a 0.2 clipping threshold. QMIX uses shared local action values, a state-conditioned monotonic mixer, epsilon-greedy exploration, replay, double Q-learning and target networks. The competitive extension uses MAPPO only. These are adapted protocols with different optimization budgets. Original paper benchmark scores remain untested.
+
+Paste “We trained QMIX on Twin Beacons for 4,096 episodes with seed 42” into **Upload paper** or use “MAPPO on PettingZoo rps_v2 for 1024 episodes with seed 67.” Review the inferred settings and defaults. Export a job, standalone Python script, notebook or dependency list. The free demo replays recorded pilots and checks local reports. Training runs in a separate Python 3.12 environment on CPU.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-marl.txt
+python marl_runner.py marl-job.json --output trained
+python marl_runner.py trained/marl-job.json --replay trained --output replay
+```
+
+The standalone exported script embeds its job, so omit the positional JSON argument. From the repository, `node deep_paper.cjs methods.txt --marl` previews the job and `--run` saves and executes it. Choose 32 episodes for a setup check or 1024, 4096 or 8192 for training. Use a new output folder each time. From the extracted pilot bundle, replay one of the included policies with the following command.
+
+```sh
+python marl_runner.py QMIX-Twin-42/marl-job.json --replay QMIX-Twin-42 --output replay-qmix
+```
+
+Training saves local and central network weights as numeric NPZ files, the configuration, training history and evaluation trajectories. **Check a local multi-agent report** validates the recorded moves, recomputes simulator rewards and checks aggregate scores in `marl-result.json`. It cannot authenticate who produced the data. Replay uses the policy weights to regenerate the trajectories. All nine local CPU checkpoint replays matched the saved reports.
 
 ## World models and simulation planning
 

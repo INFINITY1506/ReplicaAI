@@ -12,6 +12,8 @@
 !robotics_pilots/*.json
 !vla_pilots/*.json
 !world_pilots/*.json
+!marl_pilots/*.json
+!/requirements-marl.txt
 !/requirements-world.txt
 !spatial_pilots/*.json
 !forecast_pilots/*.json

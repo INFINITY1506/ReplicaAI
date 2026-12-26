@@ -33,6 +33,7 @@ jobs:
       - run: node deploy/test-robotics.cjs
       - run: node deploy/test-vla.cjs
       - run: node deploy/test-world.cjs
+      - run: node deploy/test-marl.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -53,6 +54,13 @@ jobs:
           python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements-vla.txt
           xvfb-run -a python -m unittest -v test_phase28.VisionLanguageAction.test_diffusion_simulation
+      - name: Train and replay MAPPO and QMIX in PettingZoo
+        run: |
+          python -m venv "$RUNNER_TEMP/marl"
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-marl.txt
+          python -m unittest -v test_phase30
 
   container:
     runs-on: ubuntu-latest

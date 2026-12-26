@@ -1,0 +1,6 @@
+torch==2.9.1
+numpy==1.26.4
+pettingzoo==1.25.0
+gymnasium==1.2.2
+pygame==2.6.1
+pypdf==7.4.2

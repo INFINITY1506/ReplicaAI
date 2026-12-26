@@ -15,6 +15,8 @@ COPY detection_pilots /srv/detection_pilots/
 COPY robotics_pilots /srv/robotics_pilots/
 COPY vla_pilots /srv/vla_pilots/
 COPY world_pilots /srv/world_pilots/
+COPY marl_pilots /srv/marl_pilots/
+COPY requirements-marl.txt ./
 COPY requirements-world.txt ./
 COPY spatial_pilots /srv/spatial_pilots/
 COPY forecast_pilots /srv/forecast_pilots/

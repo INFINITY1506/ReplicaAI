@@ -24,6 +24,11 @@ ASSETS.update({p.name:p for p in (ROOT/'detection_pilots').glob('*') if p.name i
 ASSETS.update({name:ROOT/name for name in ('robotics.js','robotics_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('vla.js','vla_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('world.js','world_runner.py','requirements-world.txt')})
+ASSETS.update({name:ROOT/name for name in ('marl.js','marl_runner.py','requirements-marl.txt')})
+for experiment in ('MAPPO-Twin','QMIX-Twin','MAPPO-RPS'):
+    for seed in (42,5042,10042):
+        name = f'marl-{experiment}-{seed}.json'
+        ASSETS[name] = ROOT / 'marl_pilots' / name
 for task in ('Catch','Bounce'):
     for seed in (42,5042,10042):
         name = f'world-{task}-{seed}.json'
