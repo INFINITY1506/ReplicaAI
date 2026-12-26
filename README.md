@@ -1,6 +1,48 @@
-# ReplicaAI · Phase 28
+# ReplicaAI · Phase 29
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## World models and simulation planning
+
+Open **World model lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Choose a task, training seed and held-out scene. Play the simulator alongside the forecast, then change the actions after the first two frames. **Planning decisions** shows the learned actor and the planner side by side. Use **Next planner miss** to inspect failures.
+
+### What the experiment reproduces
+
+ReplicaAI runs the [DreamerV3 agent](https://github.com/danijar/dreamerv3/blob/e01491fad6434b2245a3b8ca201dd7faedcc458c/dreamerv3/agent.py) with reduced network sizes on CPU. This tests the [paper's learning approach](https://arxiv.org/abs/2301.04104) on two custom 8 × 8 RGB simulators. The planner is a ReplicaAI extension. These results cover those simulators only.
+
+- **Catch** drops a ball straight down. **Bounce** adds horizontal motion with reflections. The paddle moves left, stays still or moves right. Each of seven moves costs the horizontal distance divided by seven. The final move adds +1 for a catch or −1 for a miss.
+- **Learning** starts with 512 random episodes. Every 100 updates before the last, the actor collects 64 episodes with 15% uniform exploration. Each pilot used 2,368 episodes and 3,000 updates with batches of 16 episodes. The agent sees pixels and actions. Its recurrent state has 128 deterministic units and 12 categorical variables with eight classes each. The actor and critic learn from five-step imagined trajectories.
+- **Planning** scores every sequence up to the chosen horizon of one to three moves, shortened near the end. Each score averages eight latent rollouts using predicted rewards, continuation and value. The planner executes the first move and observes the next frame before planning again. It has no access to future simulator states.
+- **Video** uses two observed frames followed by six predicted frames conditioned on actions alone. Each scene has four continuations with mixed, left, stationary and right actions. Predictions average eight samples. The lab compares pixel mean squared error (MSE) on RGB values scaled to [0, 1] against repeating the last observed frame. Sparse backgrounds make these errors easier to minimize than in natural video.
+
+### Recorded pilots
+
+Each task has 16 held-out starts shared across training seeds 42, 5042 and 10042. Each policy was evaluated on the same starts. The 48 trials per task reuse scenes across seeds. The two tasks provide 384 video clips in total.
+
+| Task | Random catches | Actor catches | Planner catches | Mean return, actor → planner | Frame +6 MSE, model / repeated frame |
+| --- | --- | --- | --- | --- | --- |
+| Catch | 8/48 | 44/48 | 46/48 | 0.009 → 0.259 | 0.001426 / 0.022602 |
+| Bounce | 6/48 | 37/48 | 45/48 | −0.610 → −0.259 | 0.002325 / 0.022113 |
+
+### Run or replay
+
+Paste methods such as “DreamerV3 on Bounce with 3,000 gradient updates, seed 42 and planning horizon 3” into **Upload paper**, review the extracted configuration and export Python or a notebook. The public server serves recorded runs. Fresh training runs on your machine or notebook runtime. Use a dedicated Python 3.12 environment for the following commands.
+
+```sh
+python -m pip install -r requirements-world.txt
+python world_runner.py world-job.json --output trained
+python world_runner.py trained/world-job.json --replay trained --output replay
+```
+
+The exported standalone script embeds the job, so omit the positional JSON argument for that script. From the repository, `node deep_paper.cjs methods.txt --world` previews a job and `--run` saves and executes it with the active Python environment. Valid update counts are 50 (smoke test), 1000, 3000 and 6000. Use a new output directory for every run.
+
+The runner fetches a [pinned upstream archive](https://github.com/danijar/dreamerv3/tree/e01491fad6434b2245a3b8ca201dd7faedcc458c) and checks the selected files before import. With the pilot bundle and dependencies installed, replay an included checkpoint offline from the bundle root.
+
+```sh
+python world_runner.py Bounce-42/world-job.json --source dreamer29.zip --replay Bounce-42 --output replay-bounce
+```
+
+Training saves inference weights, episode starts and actions, sampled losses, configuration and a JSON report. The browser checks the simulator traces, action choices against reported plan scores and aggregate metrics in `world-result.json`. These checks establish internal consistency. Replay with the weights to check model outputs. All six pilots reproduced their recorded evaluation rows on a second local CPU environment.
 
 ## Vision-language-action models
 

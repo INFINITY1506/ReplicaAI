@@ -23,6 +23,11 @@ ASSETS.update({name:ROOT/name for name in ('detection.js','detection_runner.py')
 ASSETS.update({p.name:p for p in (ROOT/'detection_pilots').glob('*') if p.name in ('YOLOXNano.json','DETR.json','MaskR-CNN.json','SAM.json')})
 ASSETS.update({name:ROOT/name for name in ('robotics.js','robotics_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('vla.js','vla_runner.py')})
+ASSETS.update({name:ROOT/name for name in ('world.js','world_runner.py','requirements-world.txt')})
+for task in ('Catch','Bounce'):
+    for seed in (42,5042,10042):
+        name = f'world-{task}-{seed}.json'
+        ASSETS[name] = ROOT / 'world_pilots' / name
 for name in ('vla-spatial.json','vla-fetch-42.json','vla-fetch-5042.json','vla-fetch-10042.json'):
     ASSETS[name] = ROOT / 'vla_pilots' / name
 for task in ('FetchPush-v4','FetchPickAndPlace-v4'):
