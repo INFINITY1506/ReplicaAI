@@ -13,6 +13,7 @@ COPY speech_pilots /srv/speech_pilots/
 COPY video_pilots /srv/video_pilots/
 COPY detection_pilots /srv/detection_pilots/
 COPY robotics_pilots /srv/robotics_pilots/
+COPY vla_pilots /srv/vla_pilots/
 COPY spatial_pilots /srv/spatial_pilots/
 COPY forecast_pilots /srv/forecast_pilots/
 COPY graph_pilots /srv/graph_pilots/

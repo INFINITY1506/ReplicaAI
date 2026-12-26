@@ -31,6 +31,7 @@ jobs:
       - run: node deploy/test-video.cjs
       - run: node deploy/test-detection.cjs
       - run: node deploy/test-robotics.cjs
+      - run: node deploy/test-vla.cjs
       - run: node deploy/test-spatial.cjs
       - run: node deploy/test-forecast.cjs
       - name: Train and evaluate Fetch policies in headless MuJoCo
@@ -38,6 +39,13 @@ jobs:
           python -m venv "$RUNNER_TEMP/robotics"
           "$RUNNER_TEMP/robotics/bin/python" -m pip install -r requirements-robotics.txt
           "$RUNNER_TEMP/robotics/bin/python" -m unittest -v test_phase27.Robotics.test_simulator
+      - name: Train and reload the language-guided diffusion policy on CPU
+        run: |
+          python -m venv "$RUNNER_TEMP/vla"
+          source "$RUNNER_TEMP/vla/bin/activate"
+          python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-vla.txt
+          xvfb-run -a python -m unittest -v test_phase28.VisionLanguageAction.test_diffusion_simulation
 
   container:
     runs-on: ubuntu-latest

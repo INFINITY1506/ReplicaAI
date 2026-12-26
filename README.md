@@ -1,6 +1,66 @@
-# ReplicaAI · Phase 27
+# ReplicaAI · Phase 28
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Vision-language-action models
+
+Open **VLA lab** in the [public demo](https://replicaai-lab-1506.onrender.com/) to compare red and blue commands on the same Fetch reset or inspect OpenVLA camera frames, token IDs and actions. **Next miss** jumps to a failed trial. The browser checks local JSON reports and exports jobs, Python, dependencies and notebooks. Fresh inference and training run outside Render. All experiments use simulation only.
+
+### OpenVLA on LIBERO-Spatial
+
+We ran the [OpenVLA 7B spatial checkpoint](https://huggingface.co/openvla/openvla-7b-finetuned-libero-spatial/tree/962318cec55ac10993ff0f5f43eda9a270b4c873) on one task, picking up the black bowl between the plate and the ramekin and putting it on the plate. With seed 42, the first five initial states produced **3 successes out of 5**. This is a small single-task pilot. It cannot estimate performance across the suite.
+
+| LIBERO initial state | 0 | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Result | Miss | Success | Miss | Success | Success |
+| Policy actions | 220 | 99 | 220 | 76 | 66 |
+
+The runner follows the [OpenVLA evaluation protocol](https://github.com/openvla/openvla/blob/main/experiments/robot/libero/run_libero_eval.py) with these implementation choices.
+
+- A frozen DINOv2 and SigLIP image encoder, GELU projector and Llama decoder. Linear layers in the language backbone use NF4. Other parameters use BF16. Pinned Safetensors, tokenizer and configurations are checked against SHA-256 digests. No remote Python model code runs.
+- Each trial settles for ten steps, then the policy sees a rotated 256-pixel agent view, resized to 224 pixels with a 90% area center crop, plus the benchmark instruction. Each action uses seven greedy tokens, spatial normalization and the LIBERO gripper convention. LIBERO evaluates task success after each action. The limit is 220 policy actions.
+- This implementation uses Pillow and PyTorch for preprocessing, the hf-libero simulator package and a quantized decoder. Differences from the reference implementation, numerical precision, lighting and drivers may change outcomes. Replaying the saved actions on the original machine reproduced the five outcomes and all 681 steps within a 10 micrometer tolerance on end-effector position. Replay checks simulator consistency. It cannot establish model provenance.
+- The recorded GPU run used an RTX 5080. All five per-state records were saved before Windows blocked temporary DLL cleanup. We combined those records, corrected the Windows library path and independently replayed them. The runner adapts a disposable copy of robosuite on Windows.
+
+### Language-guided diffusion on Fetch
+
+We adapted [Diffusion Policy](https://diffusion-policy.cs.columbia.edu/) to a controlled two-color placement task with FetchPickAndPlace-v4 dynamics. The red and blue pads have randomized positions. The two commands share simulator state, image and sampling noise. Only the target color changes. Each of three separately trained models used 192 scripted demonstrations on 96 paired training scenes and 16 held-out paired scenes. Training reset seeds start at 42, 5042 and 10042. Evaluation starts 3000 seeds later for each run.
+
+| Inputs | Successful commands | Both commands on the same scene | Mean final gap |
+| --- | ---: | ---: | ---: |
+| Camera features and color word | 94/96 | 46/48 | 1.69 cm |
+| Color token replaced with the mean | 6/96 | 0/48 | 11.15 cm |
+| Image features replaced with table center | 0/96 | 0/48 | 21.67 cm |
+
+Success requires a lift above 48 cm, both fingers open more than 2.5 cm at the final step, and a final distance strictly below 5 cm from the requested pad center. The guided policy placed the block on the other pad zero times. Reloading the saved weights reproduced actions and trajectories in all 288 trials on the original machine. The masked controls are diagnostic interventions. They do not measure general language understanding. Fetch and LIBERO have different tasks and success criteria, so the scores should be interpreted separately.
+
+- A calibrated overhead RGB view at reset provides the green block and two pad centroids. The camera hides the arm for localization. The oblique replay camera shows the arm. Commands use a controlled red or blue vocabulary. The policy receives relative image-derived coordinates, gripper position and finger widths, time and an eight-phase clock. The demonstrator uses privileged simulation state. The policy never reads the desired goal or the live block coordinates.
+- A three-hidden-layer SiLU network predicts clean eight-action windows under a cosine noise schedule. Training uses AdamW for 60 epochs with learning rate 0.002 decaying to 0.00015. Batches contain at most 256 examples with at least 36 updates per epoch. At test time 12 deterministic denoising steps start from Gaussian noise. The policy executes two actions before replanning. The runs save training pairs and images as NPZ, weights as Safetensors, and traces as JSON.
+
+### Run a supported methods section
+
+Select **Upload paper**, choose a text PDF or paste methods, then **Prepare VLA run**. Review any defaults. The parser recognizes named methods and parameters for these two protocols. It cannot infer arbitrary architectures or unlisted benchmarks. To try the CLI, save either example as methods.txt.
+
+- `OpenVLA on LIBERO-Spatial task 0 with 5 episodes, seed 42.`
+- `Diffusion policy on FetchPickAndPlace-v4 with 192 demonstrations and 16 paired scenes, seed 42.`
+
+Use Node.js and a fresh Python 3.12 virtual environment. For diffusion on CPU, run the following commands. On Linux without a display use Xvfb or a working EGL backend.
+
+```sh
+python -m pip install -r requirements-vla.txt
+node deep_paper.cjs methods.txt --vla
+node deep_paper.cjs methods.txt --vla --run
+```
+
+For OpenVLA use a separate environment and a BF16 CUDA GPU. Allow about 15 GB for checkpoint files plus simulator assets, dependencies and cache space. On Windows a short Hugging Face cache path helps avoid long filenames. The first run downloads the pinned model and [LIBERO assets](https://huggingface.co/datasets/lerobot/libero-assets/tree/0b3ea86be5fe169d0fd036ae63d1070ec09e90f6). Local copies can be supplied with `--checkpoint` and `--assets` to the Python runner.
+
+```sh
+python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements-openvla.txt
+node deep_paper.cjs methods.txt --vla --run
+```
+
+A downloaded job runs with `python vla_runner.py vla-job.json`. Standalone Python exports already include the job. Use a fresh output directory for each run. To re-evaluate learned Fetch weights, pass `--weights diffusion.safetensors` with the corresponding job. To replay OpenVLA commands without running the model, use `python vla_runner.py vla-job.json --verify vla-result.json` in the OpenVLA environment. The browser recomputes placement scores and independently decodes every OpenVLA action token. It counts the simulator's recorded success flags. Only the Python verifier re-executes the LIBERO trajectories.
 
 ## Robotics and embodied AI
 

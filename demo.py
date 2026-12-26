@@ -22,6 +22,9 @@ ASSETS.update({p.name:p for p in (ROOT/'video_pilots').glob('*') if p.name in ('
 ASSETS.update({name:ROOT/name for name in ('detection.js','detection_runner.py')})
 ASSETS.update({p.name:p for p in (ROOT/'detection_pilots').glob('*') if p.name in ('YOLOXNano.json','DETR.json','MaskR-CNN.json','SAM.json')})
 ASSETS.update({name:ROOT/name for name in ('robotics.js','robotics_runner.py')})
+ASSETS.update({name:ROOT/name for name in ('vla.js','vla_runner.py')})
+for name in ('vla-spatial.json','vla-fetch-42.json','vla-fetch-5042.json','vla-fetch-10042.json'):
+    ASSETS[name] = ROOT / 'vla_pilots' / name
 for task in ('FetchPush-v4','FetchPickAndPlace-v4'):
     for suffix in ('','-5042','-10042'):
         replay = task + suffix + '.json'

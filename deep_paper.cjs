@@ -7,6 +7,7 @@ const speech=require('./speech.js')
 const video=require('./video.js')
 const detection=require('./detection.js')
 const robotics=require('./robotics.js')
+const vla=require('./vla.js')
 const spatial=require('./spatial.js')
 const forecast=require('./forecast.js')
 const graph=require('./graph.js')
@@ -22,6 +23,9 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--vla')||(!args.some(x=>['--vision','--llm','--diffusion','--rl','--graph','--speech','--detection','--video','--forecast','--3d','--robotics'].includes(x))&&vla.infer(text).detected)){
+    return vla.plan(text,args)
+  }
   if(args.includes('--robotics')||(!args.some(x=>['--vision','--llm','--diffusion','--rl','--graph','--speech','--detection','--video','--forecast','--3d'].includes(x))&&robotics.infer(text).detected)){
     return robotics.plan(text,args)
   }
@@ -71,7 +75,7 @@ function plan(text,args){
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--vla] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -79,12 +83,24 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--vla','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
+  if(config.policy==='Diffusion'||config.policy==='OpenVLA'){
+    if(host)throw Error('Run the exported VLA script on the external host')
+    console.log(config.policy==='OpenVLA'?'OpenVLA 7B / LIBERO-Spatial / NF4 CUDA / ~15 GB checkpoint':'Fetch / CPU diffusion / two commands per scene',JSON.stringify(config,null,2))
+    const defaults=vla.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica28-'))
+    const job=path.join(folder,'vla-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'vla_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
   if(config.environment&&config.demos!==undefined){
     if(host)throw Error('Run the exported CPU simulation on the external host')
     console.log('MuJoCo Fetch / simulation only / CPU',JSON.stringify(config,null,2))

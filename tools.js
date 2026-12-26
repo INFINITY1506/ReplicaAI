@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'VLA lab',()=>vla28.open())
   action(demos,'Speech lab',()=>speech23.open())
   action(demos,'Video lab',()=>video24.open())
   action(demos,'Detection lab',()=>detection25.open())
@@ -58,6 +59,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['VLA lab','Replay OpenVLA actions or compare language-guided diffusion policies in simulation.',()=>vla28.open()],
     ['Speech lab','Compare Whisper and Wav2Vec2, score transcripts and classify spoken commands.',()=>speech23.open()],
     ['Video lab','Inspect VideoMAE and TimeSformer predictions over time.',()=>video24.open()],
     ['Detection lab','Compare YOLOX, DETR, Mask R-CNN and SAM on COCO.',()=>detection25.open()],
@@ -207,8 +209,17 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',detection.issues.join('. ')||detection.config.model+' / '+detection.config.count+' images')
     action(toolbar(card),'Prepare detection run',()=>detection25.open(passage),'primary')
   }
+  const vla=vla28.infer(passage)
+  if(vla.detected){
+    const card=addEl(root,'div','','source')
+    addEl(card,'strong','Vision-language-action models')
+    addEl(card,'p',vla.issues.join('. ')||(vla.config.policy==='OpenVLA'
+      ?'OpenVLA 7B / LIBERO-Spatial / task '+vla.config.task
+      :'Diffusion Policy / Fetch / '+vla.config.scenes+' paired scenes'))
+    action(toolbar(card),'Prepare VLA run',()=>vla28.open(passage),'primary')
+  }
   const robotics=robotics27.infer(passage)
-  if(robotics.detected){
+  if(robotics.detected&&!vla.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','MuJoCo manipulation and imitation learning')
     addEl(card,'p',robotics.issues.join('. ')||robotics.config.environment+' / '+robotics.config.algorithm+' / '+robotics.config.demos+' demonstrations')
@@ -240,13 +251,13 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',rl.issues.length?rl.issues.join('. '):rl.config.algorithm+' on '+rl.config.env)
     action(toolbar(card),'Prepare RL run',()=>rl20.open(passage),'primary')
   }
-  if(diffusion.detected){
+  if(diffusion.detected&&!vla.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Text to image / Stable Diffusion 1.5')
     addEl(card,'p','Review the proposed DDIM settings and evaluation sample.')
     action(toolbar(card),'Prepare diffusion run',()=>diffusion19.open(passage),'primary')
   }
-  if(vision.detected&&!diffusion.detected){
+  if(vision.detected&&!diffusion.detected&&!vla.detected){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Vision and language · frozen evaluation')
     addEl(card,'p',vision.task||'Review the proposed task.')

@@ -10,6 +10,7 @@
 !video_pilots/*.json
 !detection_pilots/*.json
 !robotics_pilots/*.json
+!vla_pilots/*.json
 !spatial_pilots/*.json
 !forecast_pilots/*.json
 !graph_pilots/*.json
