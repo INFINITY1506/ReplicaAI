@@ -91,6 +91,7 @@ def home():
                             '<script src="/demo/assets/meta.js"></script>'
                             '<script src="/demo/assets/ssl.js"></script>'
                             '<script src="/demo/assets/semi.js"></script>'
+                            '<script src="/demo/assets/active.js"></script>'
                             '<script src="/demo/assets/spatial.js"></script>'
                             '<script src="/demo/assets/forecast.js"></script>'
                             '<script src="/demo/assets/graph.js"></script>'

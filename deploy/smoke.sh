@@ -45,6 +45,10 @@ grep -q '/demo/assets/federated.js' <<< "$demo"
 grep -q '/demo/assets/meta.js' <<< "$demo"
 grep -q '/demo/assets/ssl.js' <<< "$demo"
 grep -q '/demo/assets/semi.js' <<< "$demo"
+grep -q '/demo/assets/active.js' <<< "$demo"
+for asset in active.js active_runner.py requirements-active.txt active-{MNIST,Fashion-MNIST}-{25,50}-{42,5042,10042}.json; do
+  curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
+done
 for asset in semi.js semi_runner.py requirements-semi.txt semi-{MNIST,Fashion-MNIST}-{1,10,100}-{42,5042,10042}.json; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done

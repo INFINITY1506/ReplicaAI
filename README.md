@@ -1,6 +1,57 @@
-# ReplicaAI · Phase 35
+# ReplicaAI · Phase 36
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Active learning and annotation efficiency
+
+Open **Active learning lab** to compare seven strategies at the same annotation budget. Change the dataset, seed, batch size and accuracy target. Inspect a batch to see what the model predicted before asking for each label. **Find a surprise** locates a mistake and **Reveal label** shows the benchmark answer and the final model's prediction on that training image. The accuracy curve uses separate test images.
+
+For a fresh experiment, paste methods such as “Query by committee on Fashion-MNIST with 25 initial labels, 10 queries per round, 5 rounds, committee size 5 and seed 67.” Review the proposal before exporting Python or a notebook. The public demo displays recorded runs. Training runs on your CPU. You can also use Python 3.12 and Node from this checkout.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-active.txt
+node deep_paper.cjs methods.txt --active
+node deep_paper.cjs methods.txt --active --run
+```
+
+Jobs accept 10, 25, 50 or 100 initial labels, batches of 10, 25 or 50, 2, 5, 10 or 15 rounds and 3 or 5 committee members. Each strategy competes against random selection. To rerun a saved job and verify the full report, including queries and weights, use a new output folder and the same CPU environment. Numerical differences across platforms can change the acquisition order.
+
+```sh
+python active_runner.py active-job.json --output trained
+python active_runner.py trained/active-job.json --replay trained
+# From the extracted offline pilot bundle
+python active_runner.py MNIST-25-42/active-job.json --data data --replay MNIST-25-42
+```
+
+### What gets selected
+
+- **Uncertainty sampling** ranks images by highest entropy, smallest gap between the two leading probabilities (Margin), or lowest maximum probability (Least confidence).
+- **Query by committee** ranks disagreement using Jensen–Shannon divergence between independently initialized classifiers trained on the same examples. The lab displays their votes. Only the primary model contributes to test accuracy.
+- **Diversity** greedily picks the most distant image from the nearest selected example in normalized hidden features. Each new pick becomes a center immediately. **Hybrid** first shortlists the highest-entropy images, four times the batch size, then applies the same diversity rule.
+- **Random** follows one shuffled order for each seed, so both batch sizes have identical selections at matching costs.
+
+See the [active learning survey](https://www.cs.cmu.edu/~bsettles/pub/settles.activelearning.pdf) and [core-set approach](https://arxiv.org/abs/1708.00489) for background. These are small ReplicaAI experiments with a shared classifier.
+
+### Recorded results
+
+Each seed (42, 5042, 10042) draws a pool of 2,048 training images without replacement. The first 50 labels count toward the budget. Strategies see no hidden labels while choosing the entire next batch. A simulated annotator then returns the dataset labels at unit cost, with no repeats. Ten batches of 25 or five of 50 bring the total to 300. This measures label counts and excludes human time, annotation errors and extra committee compute.
+
+At each budget the runner refits a 96-unit ReLU network on 14×14 average-pooled images for 60 full-batch Adam steps (learning rate 0.01, weight decay 0.0001). The primary initialization matches across strategies at equal cost. After collecting each trajectory, it evaluates all checkpoints on the first 100 test images per class. The 84 trajectories contain 714 evaluations and 21,000 queries beyond the seed sets. Images can recur across trajectories.
+
+**Mean test accuracy at 300 labels (%)** across three seeds
+
+| Strategy | MNIST · 25 | MNIST · 50 | Fashion-MNIST · 25 | Fashion-MNIST · 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 82.10 | 82.10 | 77.13 | 77.13 |
+| Entropy | 84.67 | 83.83 | 77.63 | 75.93 |
+| Margin | 86.10 | 85.93 | 79.90 | 78.97 |
+| Least confidence | 86.83 | 85.47 | 77.90 | 77.20 |
+| Committee | 86.03 | 84.23 | 75.53 | 76.00 |
+| Diversity | 82.80 | 83.10 | 74.53 | 74.70 |
+| Hybrid | 84.47 | 83.90 | 75.77 | 77.10 |
+
+Margin led on mean accuracy over the budget in all four conditions, measured by trapezoidal area divided by the label interval. On Fashion-MNIST with batches of 25, its median first measured crossing of 75% was **150 labels versus 225 for random**, a 33% reduction in the medians. Accuracy can fall again. The lab counts only observed crossings and leaves unreached targets explicit. Results depend on this model, pool, seed and measurement schedule.
 
 ## Semi-supervised learning with limited labels
 

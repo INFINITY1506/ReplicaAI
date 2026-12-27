@@ -30,7 +30,12 @@ ASSETS.update({name:ROOT/name for name in ('federated.js','federated_runner.py',
 ASSETS.update({name:ROOT/name for name in ('meta.js','meta_runner.py','requirements-meta.txt')})
 ASSETS.update({name:ROOT/name for name in ('ssl.js','ssl_runner.py','requirements-ssl.txt')})
 ASSETS.update({name:ROOT/name for name in ('semi.js','semi_runner.py','requirements-semi.txt')})
+ASSETS.update({name:ROOT/name for name in ('active.js','active_runner.py','requirements-active.txt')})
 for dataset in ('MNIST','Fashion-MNIST'):
+    for batch in (25,50):
+        for seed in (42,5042,10042):
+            name = f'active-{dataset}-{batch}-{seed}.json'
+            ASSETS[name] = ROOT / 'active_pilots' / name
     for budget in (1,10,100):
         for seed in (42,5042,10042):
             name = f'semi-{dataset}-{budget}-{seed}.json'

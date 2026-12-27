@@ -21,6 +21,8 @@
 !/requirements-ssl.txt
 !semi_pilots/*.json
 !/requirements-semi.txt
+!active_pilots/*.json
+!/requirements-active.txt
 !/requirements-federated.txt
 !/requirements-continual.txt
 !/requirements-marl.txt

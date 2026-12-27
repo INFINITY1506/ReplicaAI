@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Active learning lab',()=>active36.open())
   action(demos,'Semi-supervised learning lab',()=>semi35.open())
   action(demos,'Self-supervised learning lab',()=>ssl34.open())
   action(demos,'Meta-learning lab',()=>meta33.open())
@@ -66,6 +67,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Active learning lab','Compare acquisition strategies, review selected images and measure labels needed for a target accuracy.',()=>active36.open()],
     ['Semi-supervised learning lab','Compare FixMatch, Mean Teacher and other methods with limited labels. Inspect confident mistakes.',()=>semi35.open()],
     ['Self-supervised learning lab','Compare SimCLR, MoCo and BYOL using linear probes and nearest images.',()=>ssl34.open()],
     ['Meta-learning lab','Adapt MAML, Reptile and ProtoNet to new classes and compare transfer across domains.',()=>meta33.open()],
@@ -196,6 +198,13 @@ function reviewPaper(section=null,proposal=null){
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
+  const acquisition=active36.infer(passage)
+  if(acquisition.detected){
+    const card=addEl(root,'div','','source'),c=acquisition.config
+    addEl(card,'strong','Active learning and annotation efficiency')
+    addEl(card,'p',acquisition.issues.join('. ')||[c.method,c.dataset,c.initial+' initial labels',c.batch+' per round',c.rounds+' rounds',active36.cost(c)+' total'].join(' / '))
+    action(toolbar(card),'Prepare active learning run',()=>active36.open(passage),'primary')
+  }
   const semi=semi35.infer(passage)
   if(semi.detected){
     const card=addEl(root,'div','','source'),c=semi.config
@@ -332,7 +341,7 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',Object.values(llm.config).slice(0,3).join(' · ')||'Review the proposed training job.')
     action(toolbar(card),'Prepare LLM run',()=>llm17.open(passage),'primary')
   }
-  if(!semi.detected&&!ssl.detected&&!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
+  if(!acquisition.detected&&!semi.detected&&!ssl.detected&&!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Deep learning · external GPU')
     addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')

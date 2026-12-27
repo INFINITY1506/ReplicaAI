@@ -39,6 +39,7 @@ jobs:
       - run: node deploy/test-meta.cjs
       - run: node deploy/test-ssl.cjs
       - run: node deploy/test-semi.cjs
+      - run: node deploy/test-active.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -91,6 +92,11 @@ jobs:
           source "$RUNNER_TEMP/marl/bin/activate"
           python -m pip install -r requirements-semi.txt
           python -m unittest -v test_phase35
+      - name: Replay active learning selections and annotation budgets
+        run: |
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install -r requirements-active.txt
+          python -m unittest -v test_phase36
 
   container:
     runs-on: ubuntu-latest

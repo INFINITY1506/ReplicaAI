@@ -15,6 +15,7 @@ const federated=require('./federated.js')
 const meta=require('./meta.js')
 const ssl=require('./ssl.js')
 const semi=require('./semi.js')
+const active=require('./active.js')
 const spatial=require('./spatial.js')
 const forecast=require('./forecast.js')
 const graph=require('./graph.js')
@@ -30,6 +31,11 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--active')||(args.every(x=>['--run','--cpu'].includes(x))&&active.infer(text).detected)){
+    if(!args.includes('--active')&&[semi,ssl,meta,federated,continual].some(m=>m.infer(text).detected))
+      throw Error('Multiple protocols detected. Choose --active for active learning alone')
+    return active.plan(text,args)
+  }
   if(args.includes('--semi')||(args.every(x=>['--run','--cpu'].includes(x))&&semi.infer(text).detected)){
     if(!args.includes('--semi')&&(ssl.infer(text).detected||meta.infer(text).detected||federated.infer(text).detected||continual.infer(text).detected))
       throw Error('Multiple protocols detected. Choose --semi to train the semi-supervised protocol alone')
@@ -108,7 +114,7 @@ function plan(text,args){
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--vla] [--world] [--marl] [--continual] [--federated] [--meta] [--ssl] [--semi] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--vla] [--world] [--marl] [--continual] [--federated] [--meta] [--ssl] [--semi] [--active] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -116,12 +122,24 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--vla','--world','--marl','--continual','--federated','--meta','--ssl','--semi','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--vla','--world','--marl','--continual','--federated','--meta','--ssl','--semi','--active','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
+  if(config.initial&&config.rounds&&config.committee){
+    if(host)throw Error('Run the exported active learning job on the external host')
+    console.log('Active learning / '+active.cost(config)+' labels per strategy',JSON.stringify(config,null,2))
+    const defaults=active.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica36-'))
+    const job=path.join(folder,'active-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'active_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
   if(config.labels&&config.threshold&&config.decay){
     if(host)throw Error('Run the exported semi-supervised CPU job on the external host')
     console.log('Semi-supervised classification / labels per class',JSON.stringify(config,null,2))

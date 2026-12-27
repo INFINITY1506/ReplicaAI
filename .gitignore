@@ -59,3 +59,5 @@ replica34-*/
 .ssl-data/
 replica35-*/
 .semi-data/
+replica36-*/
+.active-data/

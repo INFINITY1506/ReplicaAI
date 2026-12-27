@@ -25,6 +25,8 @@ COPY ssl_pilots /srv/ssl_pilots/
 COPY requirements-ssl.txt ./
 COPY semi_pilots /srv/semi_pilots/
 COPY requirements-semi.txt ./
+COPY active_pilots /srv/active_pilots/
+COPY requirements-active.txt ./
 COPY requirements-continual.txt ./
 COPY requirements-marl.txt ./
 COPY requirements-world.txt ./
