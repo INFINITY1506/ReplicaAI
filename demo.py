@@ -26,6 +26,12 @@ ASSETS.update({name:ROOT/name for name in ('vla.js','vla_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('world.js','world_runner.py','requirements-world.txt')})
 ASSETS.update({name:ROOT/name for name in ('marl.js','marl_runner.py','requirements-marl.txt')})
 ASSETS.update({name:ROOT/name for name in ('continual.js','continual_runner.py','requirements-continual.txt')})
+ASSETS.update({name:ROOT/name for name in ('federated.js','federated_runner.py','requirements-federated.txt')})
+for dataset in ('MNIST','Fashion-MNIST'):
+    for partition in ('IID','Non-IID'):
+        for seed in (42,5042,10042):
+            name = f'federated-{dataset}-{partition}-{seed}.json'
+            ASSETS[name] = ROOT / 'federated_pilots' / name
 for stream in ('Split','Permuted'):
     for order in ('','-Cyclic'):
         for seed in (42,5042,10042):

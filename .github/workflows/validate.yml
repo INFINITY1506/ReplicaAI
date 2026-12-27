@@ -35,6 +35,7 @@ jobs:
       - run: node deploy/test-world.cjs
       - run: node deploy/test-marl.cjs
       - run: node deploy/test-continual.cjs
+      - run: node deploy/test-federated.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -67,6 +68,11 @@ jobs:
           source "$RUNNER_TEMP/marl/bin/activate"
           python -m pip install -r requirements-continual.txt
           python -m unittest -v test_phase31
+      - name: Exercise federated training, privacy and payload accounting
+        run: |
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install -r requirements-federated.txt
+          python -m unittest -v test_phase32
 
   container:
     runs-on: ubuntu-latest

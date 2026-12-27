@@ -1,6 +1,64 @@
-# ReplicaAI · Phase 31
+# ReplicaAI · Phase 32
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Federated learning, privacy and communication
+
+Open **Federated learning lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Select **Ring · INT8** and **Lowest scoring peer** to inspect the training labels of a peer and its two neighbors. Switch between IID and Non-IID distributions, move through communication rounds or inspect the Gaussian run to see its cumulative privacy estimate.
+
+### Experiment design
+
+The lab simulates independent clients in one CPU process. Each pilot uses 100 clients, 12 synchronous rounds and three local epochs per round. All clients participate. Each receives 100 training images drawn without replacement from a class-balanced subset of 10,000. For each seed, both partitions use the same images. The IID control gives every client ten images of each class. Non-IID assigns two labels per client with 50 images each. This tests label skew with equal sizes. There are no dropouts or network delays.
+
+The model is a zero-initialized ten-way linear classifier on 14 × 14 average-pooled grayscale images, with 1,970 parameters including biases. Local SGD uses a batch size of 25 and learning rate 0.18. All methods evaluate on the same 1,000 public test images per dataset, 100 per label. The runner verifies file hashes for MNIST and [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) before use.
+
+- [FedAvg](https://proceedings.mlr.press/v54/mcmahan17a.html) broadcasts the current global model and averages updates. Equal-sized partitions give every client the same weight.
+- [FedProx](https://arxiv.org/abs/1812.06127) adds a quadratic penalty on changes from the received weights with μ = 0.5.
+- **Ring** implements [decentralized SGD](https://arxiv.org/abs/1705.09056) with local epochs followed by simultaneous neighbor exchange. Each peer averages its local model with its left and right neighbors. The reported accuracy is the mean across the 100 peer models. Server methods report one global model.
+
+### Results and communication
+
+Each entry is the mean final accuracy over seeds 42, 5042 and 10042. The 96 runs comprise eight configurations for each dataset, layout and seed. The same test cases recur across seeds.
+
+| Configuration | MNIST IID | MNIST Non-IID | Fashion IID | Fashion Non-IID |
+| --- | ---: | ---: | ---: | ---: |
+| FedAvg FP32 | 83.97% | 81.97% | 74.23% | 72.77% |
+| FedAvg INT8 | 83.97% | 81.97% | 74.20% | 72.73% |
+| FedProx FP32 | 82.03% | 81.20% | 72.70% | 71.73% |
+| FedProx INT8 | 82.00% | 81.13% | 72.77% | 71.67% |
+| Ring FP32 | 81.81% | 40.12% | 73.35% | 35.38% |
+| Ring INT8 | 81.80% | 40.12% | 73.35% | 35.38% |
+| FedAvg FP32, clip only | 83.93% | 79.43% | 74.20% | 71.10% |
+| FedAvg FP32, Gaussian DP | 76.23% | 55.30% | 69.63% | 56.53% |
+
+The runner serializes and decodes actual model messages. A float32 vector takes 7,880 bytes. Symmetric INT8 rounding takes 1,970 bytes plus one four-byte scale per vector. Central methods encode both downloads and uploads. Ring peers send their model twice and keep a full-precision local copy. Across 2,400 messages per run, traffic fell from 18,912,000 to 4,737,600 bytes, a 74.95% saving. Counts exclude transport overhead, setup and retries. The pilots measure payload size and accuracy. They do not measure wall-clock speedups or establish performance on physical client networks.
+
+### Differential privacy scope
+
+The **Gaussian DP** option models a trusted server releasing [client-level noisy aggregates](https://arxiv.org/abs/1710.06963). The server can see individual updates. The analysis covers replacement of one client’s data in a fixed, public arrangement of equal-sized clients, with public test data. It excludes private preprocessing, changes to the partition, local privacy and protection against an untrusted server. Client label counts here are part of the public benchmark design.
+
+The server clips each decoded update to L2 norm C. The mean has replacement sensitivity at most 2C/N. Each round adds independent Gaussian noise with standard deviation 2Cσ/N per coordinate. For T rounds, [zCDP composition and conversion](https://arxiv.org/abs/1605.02065) give ρ = T/(2σ²) and ε = ρ + 2√(ρ log(1/δ)). The pilot uses C = 1, σ = 3 and δ = 0.00001, giving an upper bound of 6.21 after 12 rounds for one Gaussian run under the idealized mechanism. Noise uses fresh OS randomness independent of the training seed. No noise draws or raw client updates are saved.
+
+**Compare all includes unprotected models.** The single-run bound does not cover the comparison bundle. Repeated private releases require composition. Clipping alone has no DP guarantee. This floating-point research simulator is intended for the two public datasets. Sensitive deployments would require an audited privacy implementation and a separate trust and data-flow review.
+
+### Train and verify
+
+Paste “FedProx on non-IID Fashion-MNIST with 50 clients, 5 communication rounds, 3 local epochs, μ = 0.5, INT8, seed 67” into **Upload paper**. Review inferred settings. Export a JSON job, Python script, notebook or dependency list. The public lab shows recorded runs. Fresh training uses a separate Python 3.12 CPU environment.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-federated.txt
+python federated_runner.py federated-job.json --output trained
+python federated_runner.py trained/federated-job.json --replay trained
+```
+
+The standalone script embeds its job, so omit the positional JSON argument. From the repository, `node deep_paper.cjs methods.txt --federated` previews a job. Add `--run` to execute it. Supported configurations include 20, 50 or 100 clients. The runner downloads missing files to `.federated-data/`. With dependencies installed, use the pilot bundle’s verified files to replay one comparison offline.
+
+```sh
+python federated_runner.py MNIST-Non-IID-42/federated-job.json --data data --replay MNIST-Non-IID-42
+```
+
+**Verify a local federated report** checks label counts, model and class totals, byte counts and the privacy calculation in `federated-result.json`. These consistency checks cannot authenticate a model or its noise. Python replay scores each saved central release and reruns the peer trajectory against saved final weights. All 84 deterministic runs matched local retraining. Saved releases from the 12 Gaussian runs reproduced their recorded test scores. Fresh Gaussian runs vary.
 
 ## Continual learning and lifelong adaptation
 
