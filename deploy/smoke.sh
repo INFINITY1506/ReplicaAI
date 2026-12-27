@@ -42,6 +42,10 @@ grep -q '/demo/assets/lab.js' <<< "$demo"
 grep -q '/demo/assets/marl.js' <<< "$demo"
 grep -q '/demo/assets/continual.js' <<< "$demo"
 grep -q '/demo/assets/federated.js' <<< "$demo"
+grep -q '/demo/assets/meta.js' <<< "$demo"
+for asset in meta.js meta_runner.py requirements-meta.txt meta-{MNIST,Fashion-MNIST}-{1,5}-{42,5042,10042}.json; do
+  curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
+done
 for asset in federated.js federated_runner.py requirements-federated.txt federated-{MNIST,Fashion-MNIST}-{IID,Non-IID}-{42,5042,10042}.json; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done

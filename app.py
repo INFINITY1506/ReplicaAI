@@ -88,6 +88,7 @@ def home():
                             '<script src="/demo/assets/marl.js"></script>'
                             '<script src="/demo/assets/continual.js"></script>'
                             '<script src="/demo/assets/federated.js"></script>'
+                            '<script src="/demo/assets/meta.js"></script>'
                             '<script src="/demo/assets/spatial.js"></script>'
                             '<script src="/demo/assets/forecast.js"></script>'
                             '<script src="/demo/assets/graph.js"></script>'

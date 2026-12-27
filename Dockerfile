@@ -19,6 +19,8 @@ COPY marl_pilots /srv/marl_pilots/
 COPY continual_pilots /srv/continual_pilots/
 COPY federated_pilots /srv/federated_pilots/
 COPY requirements-federated.txt ./
+COPY meta_pilots /srv/meta_pilots/
+COPY requirements-meta.txt ./
 COPY requirements-continual.txt ./
 COPY requirements-marl.txt ./
 COPY requirements-world.txt ./

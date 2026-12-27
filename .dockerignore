@@ -15,6 +15,8 @@
 !marl_pilots/*.json
 !continual_pilots/*.json
 !federated_pilots/*.json
+!meta_pilots/*.json
+!/requirements-meta.txt
 !/requirements-federated.txt
 !/requirements-continual.txt
 !/requirements-marl.txt

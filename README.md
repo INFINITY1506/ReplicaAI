@@ -1,6 +1,63 @@
-# ReplicaAI · Phase 32
+# ReplicaAI · Phase 33
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Meta-learning and few-shot classification
+
+Open **Meta-learning lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Choose a training domain and a recorded seed. Switch the test domain to see how the same weights adapt to new digit or clothing classes. Select step 0, then step 3. Under **Try the first episode**, switch from five support images per class to one and select **Find a mistake**. The browser adapts the saved weights on that task and classifies the queries locally. The comparison table uses the full recorded evaluation.
+
+### Experimental design
+
+These small CPU experiments test whether a learned initialization or representation helps rapid adaptation. Images are 14 × 14 grayscale inputs obtained by averaging 2 × 2 blocks, truncating to bytes and scaling by 255. All models use a dense 48-unit tanh encoder. The two gradient methods use a linear output layer. All methods start from matched random encoders.
+
+- [MAML](https://proceedings.mlr.press/v70/finn17a.html) differentiates the query loss through all three support updates, including second derivatives. Adam updates the initial network at 0.002.
+- [Reptile](https://arxiv.org/abs/1803.02999) moves the initialization 25% toward the mean of four adapted networks. It uses only support labels for training. Both gradient methods use full-support SGD at 0.3.
+- [Prototypical Networks](https://arxiv.org/abs/1703.05175) average the support embeddings within each class. The logits are negative squared Euclidean distances divided by four. Adam trains the encoder on query loss at 0.002. Adaptation recomputes class means without gradient steps.
+
+Each pilot trains on labels 0–4 from the training split of MNIST or [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist). The test tasks use only labels 5–9 from each official test split. Class order is randomized for each task. Support and queries are disjoint within each episode. Episodes can reuse images. For a given seed and domain, all methods share evaluation tasks, and one-shot uses the first support image per class from the paired five-shot task. No query labels enter test-time adaptation.
+
+The 36 trained models cover both training domains, one and five shots, three methods and seeds 42, 5042 and 10042. Each model receives 400 outer updates of four tasks, then faces 100 five-way episodes per test domain with ten queries per class. Random SGD adapts the initial network directly. Random ProtoNet uses the initial encoder. These controls receive the same labeled support data.
+
+### Results
+
+Mean query accuracy across three seeds. Gradient methods are shown after three steps, matching the training horizon. ProtoNet uses one set of class means. Chance accuracy is 20%.
+
+| Train → test | Shots | MAML | Reptile | ProtoNet | Random SGD | Random ProtoNet |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| MNIST → MNIST | 1 | 47.60% | 44.51% | 45.27% | 47.31% | 46.77% |
+| MNIST → Fashion | 1 | 42.04% | 43.39% | 47.47% | 50.85% | 58.31% |
+| Fashion → Fashion | 1 | 44.55% | 46.46% | 44.39% | 50.85% | 58.31% |
+| Fashion → MNIST | 1 | 44.45% | 44.05% | 42.92% | 47.31% | 46.77% |
+| MNIST → MNIST | 5 | 47.01% | 46.71% | 58.75% | 61.37% | 66.35% |
+| MNIST → Fashion | 5 | 39.28% | 40.50% | 58.27% | 55.41% | 73.93% |
+| Fashion → Fashion | 5 | 54.49% | 51.85% | 56.81% | 55.41% | 73.93% |
+| Fashion → MNIST | 5 | 61.05% | 62.59% | 56.36% | 61.37% | 66.35% |
+
+On five-shot Fashion → MNIST, Reptile improved from 20.52% before adaptation to 62.59% after three steps. Random SGD reached 61.37%. Random ProtoNet reached 66.35%. The pilots show rapid adaptation but no consistent advantage from meta-training. Only five classes are available for training, so five-way training episodes vary examples and label assignments while sharing the same class set. Differences in difficulty also affect the transfer gap. The pilots use a compact protocol and do not replicate the original papers’ benchmark scores.
+
+### Train, export and replay
+
+Try this passage in **Upload paper** or save it as `methods.txt`.
+
+> MAML trained on Fashion-MNIST and evaluated on MNIST, 3-way 1-shot, 100 outer updates, 5 inner steps, 20 test episodes, seed 67.
+
+The parser recognizes a bounded set of settings. Check inferred values and defaults against the paper. Jobs support 2, 3 or 5 ways and 1 or 5 shots. Both test domains are always evaluated. Full training runs outside the public service with Python 3.12 on CPU.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-meta.txt
+node deep_paper.cjs methods.txt --meta
+node deep_paper.cjs methods.txt --meta --run
+```
+
+Alternatively, export a job, standalone Python script or notebook. The repository runner takes a JSON job. The exported script embeds it, so omit the positional job argument. Missing datasets download to `.meta-data/` and are checked against pinned SHA-256 hashes.
+
+```sh
+python meta_runner.py meta-job.json --output trained
+python meta_runner.py trained/meta-job.json --replay trained
+```
+
+The result JSON contains model weights, per-episode hit counts, adaptation curves and the first task’s images and predictions. Import it under **Inspect a local report** for structural and arithmetic checks. Python replay reconstructs all test episodes and checks predictions and scores against the saved weights. Replay does not authenticate training history. In the offline pilot bundle, use `python meta_runner.py MNIST-5-42/meta-job.json --data data --replay MNIST-5-42` after installing dependencies.
 
 ## Federated learning, privacy and communication
 

@@ -12,6 +12,7 @@ const world=require('./world.js')
 const marl=require('./marl.js')
 const continual=require('./continual.js')
 const federated=require('./federated.js')
+const meta=require('./meta.js')
 const spatial=require('./spatial.js')
 const forecast=require('./forecast.js')
 const graph=require('./graph.js')
@@ -27,6 +28,10 @@ function call(args,opts={}){
   return res.stdout
 }
 function plan(text,args){
+  if(args.includes('--meta')||(args.every(x=>['--run','--cpu'].includes(x))&&meta.infer(text).detected)){
+    if(!args.includes('--meta')&&federated.infer(text).detected)throw Error('Choose --meta or --federated for a single protocol')
+    return meta.plan(text,args)
+  }
   if(args.includes('--federated')||(args.every(x=>['--run','--cpu'].includes(x))&&federated.infer(text).detected)){
     return federated.plan(text,args)
   }
@@ -91,7 +96,7 @@ function plan(text,args){
   return api.validate({reference:null,...config,device:args.includes('--cpu')?'CPU':'GPU required',size:args.includes('--full')?'Full':'Pilot'})
 }
 function main([file,...args]){
-  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--vla] [--world] [--marl] [--continual] [--federated] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
+  if(!file)throw Error('Usage: node deep_paper.cjs paper.pdf [--speech] [--video] [--detection] [--robotics] [--vla] [--world] [--marl] [--continual] [--federated] [--meta] [--3d] [--forecast] [--graph] [--rl] [--run] [--tune] [--full] [--cpu] [--ssh gpu-host]')
   let host
   const i=args.indexOf('--ssh')
   if(i>=0){
@@ -99,12 +104,24 @@ function main([file,...args]){
     if(!host||!/^[a-z0-9][\w.-]{0,99}$/i.test(host))throw Error('Expected an SSH alias')
     args.splice(i,2)
   }
-  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--vla','--world','--marl','--continual','--federated','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
+  if(args.some(s=>!['--run','--full','--cpu','--tune','--llm','--vision','--diffusion','--rl','--graph','--forecast','--speech','--video','--detection','--robotics','--vla','--world','--marl','--continual','--federated','--meta','--3d','--cuda','--extended','--select'].includes(s)))throw Error('Unsupported argument')
   if(fs.statSync(file).size>12*1024*1024)throw Error('Paper exceeds 12 MB')
   const text=/\.pdf$/i.test(file)?call(['-X','utf8','-c',
     'from pypdf import PdfReader; import sys; print("\\n".join(page.extract_text() or "" for page in PdfReader(sys.argv[1]).pages))',file]):fs.readFileSync(file,'utf8')
   if(!text.trim()||text.length>500000)throw Error('Supply a readable methods passage under 500,000 characters')
   const config=plan(text,args)
+  if(config.ways&&config.shots&&config.updates){
+    if(host)throw Error('Run the exported CPU meta-learning job on the external host')
+    console.log('Few-shot classification / both test domains',JSON.stringify(config,null,2))
+    const defaults=meta.infer(text).defaults
+    if(defaults.length)console.log('Defaults applied to',defaults.join(', '))
+    if(!args.includes('--run'))return
+    const folder=fs.mkdtempSync(path.resolve('replica33-'))
+    const job=path.join(folder,'meta-job.json')
+    fs.writeFileSync(job,JSON.stringify(config,null,2))
+    call([path.join(__dirname,'meta_runner.py'),job,'--output',path.join(folder,'results')],{stdio:'inherit'})
+    return
+  }
   if(config.clients&&config.partition&&config.encoding){
     if(host)throw Error('Run the exported federated CPU simulation on the external host')
     console.log('Federated learning / public simulation',JSON.stringify(config,null,2))

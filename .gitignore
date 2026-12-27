@@ -53,3 +53,5 @@ replica30-*/
 replica31-*/
 replica32-*/
 .federated-data/
+replica33-*/
+.meta-data/
