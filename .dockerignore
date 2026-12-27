@@ -17,6 +17,8 @@
 !federated_pilots/*.json
 !meta_pilots/*.json
 !/requirements-meta.txt
+!ssl_pilots/*.json
+!/requirements-ssl.txt
 !/requirements-federated.txt
 !/requirements-continual.txt
 !/requirements-marl.txt

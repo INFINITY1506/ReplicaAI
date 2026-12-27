@@ -1,6 +1,67 @@
-# ReplicaAI · Phase 33
+# ReplicaAI · Phase 34
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Self-supervised learning and linear evaluation
+
+Open **Self-supervised learning lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Select **MoCo**, choose **10** labels per class and switch between **Light** and **Strong** views. Try shifting or masking an image. Your browser runs the saved encoder and classifier again and finds the five closest representations among 119 other gallery images. The matching uses cosine similarity without labels. These interactive predictions leave the recorded benchmark scores unchanged.
+
+### Experiment design
+
+Each seed selects 8,192 images uniformly without replacement from the official training split before inspecting labels. The linear classifiers use a disjoint subset of the remaining training images. The smaller budget uses the first 10 of the 100 examples per class in the larger budget. All runs use the first 100 test images per class from the official test split. The same 1,000 test images recur across seeds.
+
+Each 28 × 28 grayscale image is average-pooled to 14 × 14, truncated to bytes and scaled to [0, 1]. Two independent views use intensity scaling from 0.75 to 1.25, zero-padded translations and Gaussian noise. Light views shift up to one pixel per axis with noise standard deviation 0.03. Strong views shift up to two pixels, erase a patch up to 3 × 3 pixels and add noise with standard deviation 0.08.
+
+The dense encoder has 128 and 64 units with batch normalization and ReLU activations. The projection head maps 64 features through 64 hidden units to 32 dimensions. Within each seed, the methods share initial encoder parameters, example order and augmentation draws. Each trains with Adam at 0.001 for eight epochs in batches of 128.
+
+- [SimCLR](https://proceedings.mlr.press/v119/chen20j.html) uses symmetric NT-Xent with the other view as the positive and all other images’ views as negatives. The temperature is 0.2.
+- [MoCo](https://arxiv.org/abs/1911.05722) uses an online query, a moving-average key encoder with momentum 0.99 and a first-in, first-out queue of 1,024 normalized keys. The initial queue contains random unit vectors. The temperature is 0.2.
+- [BYOL](https://arxiv.org/abs/2006.07733) trains an online predictor against stop-gradient targets for the opposite view in both directions. The target momentum is 0.99. It uses no negatives.
+
+The runner drops the pretraining heads, freezes each online encoder and folds batch normalization into the affine layers. It fits a ten-class linear classifier for each label budget with 120 full-batch Adam steps at 0.05, cross-entropy and a weight penalty of 0.001 times the squared norm. Feature standardization uses only the corresponding labeled subset. The random baseline uses the same initialization and linear protocol without pretraining.
+
+### Linear probe results
+
+Mean test accuracy across seeds 42, 5042 and 10042. Twelve configurations produced 36 pretrained encoders and 96 probe fits including repeated random controls. The random control is identical across augmentation strengths within a seed and dataset.
+
+| Dataset | Views | Labels per class | Random | SimCLR | MoCo | BYOL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| MNIST | Light | 10 | 54.63% | 71.17% | 74.53% | 69.03% |
+| MNIST | Light | 100 | 72.37% | 83.50% | 84.77% | 81.27% |
+| MNIST | Strong | 10 | 54.63% | 68.23% | 66.83% | 57.90% |
+| MNIST | Strong | 100 | 72.37% | 82.23% | 81.23% | 73.73% |
+| Fashion-MNIST | Light | 10 | 62.00% | 68.23% | 68.00% | 66.60% |
+| Fashion-MNIST | Light | 100 | 74.60% | 77.77% | 77.67% | 75.77% |
+| Fashion-MNIST | Strong | 10 | 62.00% | 67.13% | 65.87% | 64.23% |
+| Fashion-MNIST | Strong | 100 | 74.60% | 76.07% | 76.40% | 74.83% |
+
+Light augmentation had higher mean accuracy than strong augmentation in all 12 paired comparisons. With 10 labels per class on MNIST, light-view MoCo gained 19.90 percentage points over random features. These are small CPU experiments on MNIST and [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist). They do not reproduce the original papers’ large-scale scores or establish a general ranking.
+
+The lab also reports mean cosine similarity to a fixed strongly augmented test view and effective rank, the exponential entropy of the centered feature covariance spectrum. Inspect these together with linear accuracy. Features can be stable under augmentation while losing information about class differences.
+
+### Run from a paper
+
+Try this passage in **Upload paper** or save it as `methods.txt`.
+
+> MoCo on Fashion-MNIST, light augmentation, 4 epochs, batch size 64, queue size 256, momentum 0.9, temperature 0.1, seed 67.
+
+Review extracted settings and defaults against the paper. The parser handles a bounded set of methods and values. The demo runs inference locally on saved weights. Start new training in a Python 3.12 CPU environment.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-ssl.txt
+node deep_paper.cjs methods.txt --ssl
+node deep_paper.cjs methods.txt --ssl --run
+```
+
+The lab also exports a JSON job, a standalone script with an embedded job and a notebook. The repository runner takes a positional job argument. Omit it for the standalone version. The runner downloads missing data to `.ssl-data/` and verifies hashes before loading.
+
+```sh
+python ssl_runner.py ssl-job.json --output trained
+python ssl_runner.py trained/ssl-job.json --replay trained
+```
+
+Import `ssl-result.json` under **Inspect a local report** to check the score arithmetic and gallery predictions. Python replay refits both classifiers from saved encoder weights and checks the test results. Exact numerical comparisons may depend on the CPU and installed libraries. Replay alone does not verify the pretraining history. To verify the training trajectory, rerun the original job in the same environment. In the pilot bundle, use `python ssl_runner.py MNIST-Light-42/ssl-job.json --data data --replay MNIST-Light-42` for offline replay after installing dependencies.
 
 ## Meta-learning and few-shot classification
 

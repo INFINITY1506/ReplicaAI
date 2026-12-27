@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Self-supervised learning lab',()=>ssl34.open())
   action(demos,'Meta-learning lab',()=>meta33.open())
   action(demos,'Federated learning lab',()=>federated32.open())
   action(demos,'Continual learning lab',()=>continual31.open())
@@ -64,6 +65,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Self-supervised learning lab','Compare SimCLR, MoCo and BYOL using linear probes and nearest images.',()=>ssl34.open()],
     ['Meta-learning lab','Adapt MAML, Reptile and ProtoNet to new classes and compare transfer across domains.',()=>meta33.open()],
     ['Federated learning lab','Compare FedAvg, FedProx and peer training across client distributions and payload sizes.',()=>federated32.open()],
     ['Continual learning lab','Measure forgetting, compare memory strategies and inspect task revisits.',()=>continual31.open()],
@@ -192,6 +194,13 @@ function reviewPaper(section=null,proposal=null){
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
+  const ssl=ssl34.infer(passage)
+  if(ssl.detected){
+    const card=addEl(root,'div','','source'),c=ssl.config
+    addEl(card,'strong','Self-supervised representation learning')
+    addEl(card,'p',ssl.issues.join('. ')||[c.method,c.dataset,c.augmentation+' views',c.epochs+' epochs','batch '+c.batch,'linear evaluation'].join(' / '))
+    action(toolbar(card),'Prepare self-supervised run',()=>ssl34.open(passage),'primary')
+  }
   const meta=meta33.infer(passage)
   if(meta.detected){
     const card=addEl(root,'div','','source'),c=meta.config
@@ -314,7 +323,7 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',Object.values(llm.config).slice(0,3).join(' · ')||'Review the proposed training job.')
     action(toolbar(card),'Prepare LLM run',()=>llm17.open(passage),'primary')
   }
-  if(!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
+  if(!ssl.detected&&!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Deep learning · external GPU')
     addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')

@@ -21,6 +21,8 @@ COPY federated_pilots /srv/federated_pilots/
 COPY requirements-federated.txt ./
 COPY meta_pilots /srv/meta_pilots/
 COPY requirements-meta.txt ./
+COPY ssl_pilots /srv/ssl_pilots/
+COPY requirements-ssl.txt ./
 COPY requirements-continual.txt ./
 COPY requirements-marl.txt ./
 COPY requirements-world.txt ./

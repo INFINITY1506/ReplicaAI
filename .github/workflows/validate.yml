@@ -37,6 +37,7 @@ jobs:
       - run: node deploy/test-continual.cjs
       - run: node deploy/test-federated.cjs
       - run: node deploy/test-meta.cjs
+      - run: node deploy/test-ssl.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -79,6 +80,11 @@ jobs:
           source "$RUNNER_TEMP/marl/bin/activate"
           python -m pip install -r requirements-meta.txt
           python -m unittest -v test_phase33
+      - name: Train SimCLR, MoCo and BYOL and verify frozen linear probes
+        run: |
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install -r requirements-ssl.txt
+          python -m unittest -v test_phase34
 
   container:
     runs-on: ubuntu-latest
