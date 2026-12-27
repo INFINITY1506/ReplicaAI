@@ -25,6 +25,12 @@ ASSETS.update({name:ROOT/name for name in ('robotics.js','robotics_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('vla.js','vla_runner.py')})
 ASSETS.update({name:ROOT/name for name in ('world.js','world_runner.py','requirements-world.txt')})
 ASSETS.update({name:ROOT/name for name in ('marl.js','marl_runner.py','requirements-marl.txt')})
+ASSETS.update({name:ROOT/name for name in ('continual.js','continual_runner.py','requirements-continual.txt')})
+for stream in ('Split','Permuted'):
+    for order in ('','-Cyclic'):
+        for seed in (42,5042,10042):
+            name = f'continual-{stream}{order}-{seed}.json'
+            ASSETS[name] = ROOT / 'continual_pilots' / name
 for experiment in ('MAPPO-Twin','QMIX-Twin','MAPPO-RPS'):
     for seed in (42,5042,10042):
         name = f'marl-{experiment}-{seed}.json'

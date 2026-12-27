@@ -1,6 +1,73 @@
-# ReplicaAI · Phase 30
+# ReplicaAI · Phase 31
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Continual learning and lifelong adaptation
+
+Open **Continual learning lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Select **Sequential** and **Largest drop** to see when a task was forgotten. Switch to **Replay** to compare retention. **First pass** shows the result after all five tasks were introduced. **Final stage** compares two revisit orders. Select any colored cell to inspect individual prediction changes.
+
+### Two MNIST streams
+
+- **Split MNIST** introduces digit pairs 0/1, 2/3, 4/5, 6/7 and 8/9. All ten logits are available at test time.
+- **Permuted MNIST** starts with unmodified images, then uses four fixed pixel permutations. Every task has all ten digits.
+- Each stage trains on 1,000 fresh, class-balanced images for three epochs. Each task has 100 separate validation images and 200 test images. The runner partitions the original training split before transforming images. Validation images are excluded from training, replay and Fisher estimation. Test images come from the official test split. The same held-out images are evaluated repeatedly.
+- **Weakest first** selects the lowest validation accuracy among tasks still due in each revisit cycle. It recalculates the order after each stage and breaks ties by original task order. **Cyclic** follows the initial order. Both schedules start with the same five training stages. Each method chooses its own adaptive schedule.
+
+### Methods and measurements
+
+The shared network has two hidden layers of 96 units and a ten-class output. Each stage uses a fresh Adam optimizer with learning rate 0.002 and batches of 50 new images. The training runner implements five methods.
+
+| Method | How it handles new tasks | Task identity at test time |
+| --- | --- | --- |
+| Sequential | Fine-tune all weights on the current stage | No |
+| [Experience replay](https://arxiv.org/abs/1902.10486) | Sample an equal number of previous examples from a 256-image reservoir, updated once per stage | No |
+| [Elastic weight consolidation](https://arxiv.org/abs/1612.00796) (EWC) | Use 128 per-example gradients per stage for diagonal empirical Fisher estimates. Accumulate quadratic penalties with a precision-weighted center and λ = 1,000 | No |
+| Multi-head | Share feature layers and train one ten-class head per task | Yes |
+| [Progressive networks](https://arxiv.org/abs/1606.04671) | Add one column per task with lateral projections from earlier frozen features. On revisits, train only the selected readout | Yes |
+
+Accuracy is the mean across tasks seen so far. For each previously learned task, forgetting is the positive part of the best earlier accuracy minus current accuracy. Backward transfer is current accuracy minus accuracy just after the first visit. The lab averages those changes in percentage points (pp). At stage five they cover the first four tasks. After a revisit they cover all five. The report stores fractions and one prediction per test example.
+
+### Recorded results
+
+These are three-seed means (42, 5042, 10042) from 60 CPU runs across two streams, five methods and two schedules. The first pass measures retention before revisits. The final columns show mean accuracy after a second pass with new examples.
+
+| Stream | Method | First accuracy | First forgetting | Weakest first | Cyclic |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Split | Sequential | 14.90% | 96.46 pp | 18.33% | 18.33% |
+| Split | Replay | 78.10% | 18.83 pp | 86.80% | 84.03% |
+| Split | EWC | 18.57% | 97.08 pp | 25.13% | 26.07% |
+| Split | Multi-head | 93.07% | 6.38 pp | 96.93% | 97.70% |
+| Split | Progressive | 97.47% | 0.00 pp | 97.97% | 98.00% |
+| Permuted | Sequential | 70.20% | 15.46 pp | 78.43% | 75.53% |
+| Permuted | Replay | 77.00% | 6.83 pp | 80.90% | 80.30% |
+| Permuted | EWC | 73.40% | 2.42 pp | 74.37% | 74.83% |
+| Permuted | Multi-head | 70.03% | 20.20 pp | 81.10% | 81.30% |
+| Permuted | Progressive | 82.97% | 0.00 pp | 85.40% | 85.20% |
+
+Replay retained more of the earlier digit pairs than EWC in this configuration. EWC lost fewer points on the pixel permutations. Progressive networks preserve earlier predictions by construction during the first pass. They grow from 85,642 to 520,370 parameters and need a task ID. Replay processes extra examples. These [different evaluation conditions](https://arxiv.org/abs/1904.07734), small subsets and limited seeds constrain comparisons. The experiments use adapted protocols and do not establish results on unlimited streams or reproduce the papers' original benchmark scores.
+
+### Run, pause and resume
+
+Try “Experience replay on Split MNIST with a 128-example buffer, 1,000 images per task, 3 epochs, 2 cycles, seed 17” in **Upload paper**. Review the detected method and any defaults. Export a job, Python script or notebook. The public service checks and displays recorded results. Fresh CPU training uses a separate Python 3.12 environment.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-continual.txt
+python continual_runner.py continual-job.json --stop-after 4 --output partial
+python continual_runner.py continual-job.json --resume partial --output finished
+python continual_runner.py continual-job.json --replay finished
+```
+
+Omit the positional job file when using the standalone export. From the repository, `node deep_paper.cjs methods.txt --continual` previews a job and `--run` saves and executes it. Each cycle contains five stages. Set `--cycles 3` when resuming a two-cycle run to extend it. Other settings must match the checkpoint. Choose a new output directory for every training run.
+
+The runner downloads missing MNIST files from the OSSCI mirror and verifies SHA-256 hashes. The pilot bundle includes the dataset in `mnist/`. With dependencies installed, run these commands from the extracted bundle to verify the five Split-42 checkpoints offline and continue for one more cycle.
+
+```sh
+python continual_runner.py Split-42/continual-job.json --data mnist --replay Split-42
+python continual_runner.py Split-42/continual-job.json --data mnist --resume Split-42 --cycles 3 --output extended
+```
+
+The NPZ checkpoints include model weights and any replay examples or EWC statistics. **Verify a local continual learning report** recomputes test scores from predictions and checks the schedule against the reported validation counts. This establishes internal consistency only. Python replay checks final predictions against the weights. All saved pilots matched on local CPU replay and after resuming from stage four.
 
 ## Multi-agent reinforcement learning
 

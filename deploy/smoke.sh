@@ -40,6 +40,10 @@ grep -q 'data-demo' <<< "$demo"
 grep -q '/demo/assets/tools.js' <<< "$demo"
 grep -q '/demo/assets/lab.js' <<< "$demo"
 grep -q '/demo/assets/marl.js' <<< "$demo"
+grep -q '/demo/assets/continual.js' <<< "$demo"
+for asset in continual.js continual_runner.py requirements-continual.txt continual-{Split,Permuted}{,-Cyclic}-{42,5042,10042}.json; do
+  curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
+done
 for asset in marl.js marl_runner.py requirements-marl.txt marl-{MAPPO-Twin,QMIX-Twin,MAPPO-RPS}-{42,5042,10042}.json; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done

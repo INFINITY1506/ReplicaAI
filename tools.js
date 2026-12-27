@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Continual learning lab',()=>continual31.open())
   action(demos,'Multi-agent lab',()=>marl30.open())
   action(demos,'World model lab',()=>world29.open())
   action(demos,'VLA lab',()=>vla28.open())
@@ -61,6 +62,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Continual learning lab','Measure forgetting, compare memory strategies and inspect task revisits.',()=>continual31.open()],
     ['Multi-agent lab','Compare MAPPO and QMIX, test coordination and replay competitive matches.',()=>marl30.open()],
     ['World model lab','Inspect DreamerV3 forecasts, compare possible actions and replay latent planning.',()=>world29.open()],
     ['VLA lab','Replay OpenVLA actions or compare language-guided diffusion policies in simulation.',()=>vla28.open()],
@@ -186,6 +188,13 @@ function reviewPaper(section=null,proposal=null){
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
+  const continual=continual31.infer(passage)
+  if(continual.detected){
+    const card=addEl(root,'div','','source'),c=continual.config
+    addEl(card,'strong','Continual learning and forgetting')
+    addEl(card,'p',continual.issues.join('. ')||[c.method,c.stream,c.cycles+' cycles','seed '+c.seed].join(' / '))
+    action(toolbar(card),'Prepare continual run',()=>continual31.open(passage),'primary')
+  }
   const multi=marl30.infer(passage)
   if(multi.detected){
     const card=addEl(root,'div','','source'),c=multi.config
@@ -287,7 +296,7 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',Object.values(llm.config).slice(0,3).join(' · ')||'Review the proposed training job.')
     action(toolbar(card),'Prepare LLM run',()=>llm17.open(passage),'primary')
   }
-  if(!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
+  if(!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Deep learning · external GPU')
     addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')

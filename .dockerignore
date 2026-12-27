@@ -13,6 +13,8 @@
 !vla_pilots/*.json
 !world_pilots/*.json
 !marl_pilots/*.json
+!continual_pilots/*.json
+!/requirements-continual.txt
 !/requirements-marl.txt
 !/requirements-world.txt
 !spatial_pilots/*.json
