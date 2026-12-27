@@ -1,6 +1,65 @@
-# ReplicaAI · Phase 34
+# ReplicaAI · Phase 35
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Semi-supervised learning with limited labels
+
+Open **Semi-supervised learning lab** in the [public demo](https://replicaai-lab-1506.onrender.com/). Select MNIST, seed 42, one recorded label per class, FixMatch and epoch 8. Set the audit threshold to 0.99. The number of accepted pseudo-labels drops from 970 to 434 and mistakes drop from 320 to 106. The audit recounts the original training predictions. To measure how a different cutoff changes learning, export a job with a new **Training threshold** and retrain.
+
+### Experimental design
+
+Each seed selects 4,096 unlabeled images without consulting their class labels, then draws balanced labeled subsets from the remaining training images. The one-example subset is contained in the ten-example subset, which is contained in the 100-example subset. Each method starts with identical parameters and sees the same labeled minibatches and weak augmentations for that seed and budget. The trainer receives only the pixels of the unlabeled pool. Separate evaluation code uses the withheld labels to audit decisions after training. The first 100 images of each class in the official test split are reserved for accuracy measurements. No test score selects a checkpoint.
+
+Each CPU experiment uses a dense classifier with 128 ReLU units on average-pooled 14 × 14 grayscale images. Training uses Adam at 0.003 for eight epochs of 64 updates. Each update samples 32 labeled images with replacement. Each semi-supervised method also sees 64 unlabeled images per update, once per image per epoch. Weak views use intensity jitter, Gaussian noise and up to one pixel of translation. Strong views add more noise, up to two pixels of translation and a small erased patch.
+
+- **Supervised** uses cross-entropy on weak views of the labeled set.
+- [FixMatch](https://arxiv.org/abs/2001.07685) uses a weak view to assign a hard class to a strong view at confidence 0.95 or higher.
+- [Mean Teacher](https://arxiv.org/abs/1703.01780) updates the teacher after each student step with exponential decay 0.99. The student matches the teacher’s class probabilities on independent weak views. The reported checkpoint is the teacher.
+- **Pseudo-label** uses the confident prediction on the original image to train a weakly augmented copy.
+- **Consistency** encourages agreement between two weak views, with gradients flowing through both predictions.
+
+The two hard-label methods detach the target, mask low-confidence examples and average the remaining losses over the full unlabeled batch. Mean Teacher and Consistency use the mean squared Euclidean distance between class-probability vectors across all examples. The default unlabeled loss weight is 1.
+
+### Results
+
+Mean final test accuracy across seeds 42, 5042 and 10042. There are 18 configurations, 90 training runs and 720 epoch records.
+
+| Dataset | Labels per class | Supervised | FixMatch | Mean Teacher | Pseudo-label | Consistency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| MNIST | 1 | 39.17% | 36.70% | 38.47% | 25.47% | 31.20% |
+| MNIST | 10 | 71.67% | 75.70% | 72.80% | 68.63% | 74.47% |
+| MNIST | 100 | 86.10% | 86.73% | 86.57% | 86.33% | 87.67% |
+| Fashion-MNIST | 1 | 48.73% | 45.83% | 51.20% | 41.93% | 49.27% |
+| Fashion-MNIST | 10 | 69.13% | 69.60% | 70.70% | 68.40% | 69.27% |
+| Fashion-MNIST | 100 | 73.73% | 73.27% | 74.90% | 73.40% | 73.63% |
+
+With ten labels per class on MNIST, FixMatch gained 4.03 percentage points over supervised training. With one, it lost 2.47 points. Across the three seeds, only 1,662 of 3,335 accepted final-epoch pseudo-labels were correct with one label per class (49.84%). With ten labels per class, that fraction rose to 3,264 of 3,416 (95.55%). Confidence is a model score and does not guarantee accuracy.
+
+The small labeled subsets produce substantial variation. On one-label MNIST, FixMatch ranged from 22.1% to 44.2%. These compact pilots on MNIST and [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) evaluate the learning methods under a common protocol. They do not reproduce the original papers’ benchmark scores.
+
+### Train and verify
+
+Paste the following example into **Upload paper** or save it as `methods.txt`.
+
+> FixMatch on Fashion-MNIST with 5 labeled examples per class, 4 epochs, threshold 0.9, unlabeled weight 0.5 and seed 67.
+
+Review inferred settings and defaults. A total label count is divided across ten classes. The runner supports 1, 5, 10, 20, 50 or 100 labeled images per class. Browser controls for recorded comparisons are separate from the exported job. Run a fresh experiment on a Python 3.12 CPU environment.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-semi.txt
+node deep_paper.cjs methods.txt --semi
+node deep_paper.cjs methods.txt --semi --run
+```
+
+Alternatively export the job, notebook or standalone Python file. The repository runner takes a job file. The standalone export embeds its job, so omit the positional argument. Missing datasets download to `.semi-data/` with SHA-256 checks.
+
+```sh
+python semi_runner.py semi-job.json --output trained
+python semi_runner.py trained/semi-job.json --replay trained
+```
+
+Import `semi-result.json` to check counts and run final checkpoints on 100 unlabeled pool images in the browser. Gallery views are generated separately from training. The Python replay command retrains and checks all saved scores, decisions, gallery predictions and model weights. Exact replay can depend on CPU and library versions. In the offline pilot bundle use `python semi_runner.py MNIST-10-42/semi-job.json --data data --replay MNIST-10-42` after installing dependencies.
 
 ## Self-supervised learning and linear evaluation
 

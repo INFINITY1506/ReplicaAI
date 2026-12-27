@@ -38,6 +38,7 @@ jobs:
       - run: node deploy/test-federated.cjs
       - run: node deploy/test-meta.cjs
       - run: node deploy/test-ssl.cjs
+      - run: node deploy/test-semi.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -85,6 +86,11 @@ jobs:
           source "$RUNNER_TEMP/marl/bin/activate"
           python -m pip install -r requirements-ssl.txt
           python -m unittest -v test_phase34
+      - name: Train limited-label methods and audit pseudo-label decisions
+        run: |
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install -r requirements-semi.txt
+          python -m unittest -v test_phase35
 
   container:
     runs-on: ubuntu-latest

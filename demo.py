@@ -29,7 +29,12 @@ ASSETS.update({name:ROOT/name for name in ('continual.js','continual_runner.py',
 ASSETS.update({name:ROOT/name for name in ('federated.js','federated_runner.py','requirements-federated.txt')})
 ASSETS.update({name:ROOT/name for name in ('meta.js','meta_runner.py','requirements-meta.txt')})
 ASSETS.update({name:ROOT/name for name in ('ssl.js','ssl_runner.py','requirements-ssl.txt')})
+ASSETS.update({name:ROOT/name for name in ('semi.js','semi_runner.py','requirements-semi.txt')})
 for dataset in ('MNIST','Fashion-MNIST'):
+    for budget in (1,10,100):
+        for seed in (42,5042,10042):
+            name = f'semi-{dataset}-{budget}-{seed}.json'
+            ASSETS[name] = ROOT / 'semi_pilots' / name
     for strength in ('Light','Strong'):
         for seed in (42,5042,10042):
             name = f'ssl-{dataset}-{strength}-{seed}.json'
