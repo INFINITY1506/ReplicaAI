@@ -1,6 +1,56 @@
-# ReplicaAI · Phase 36
+# ReplicaAI · Phase 37
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Domain adaptation and transfer learning
+
+Open **Domain adaptation lab** to explore all six directions between MNIST, USPS and Optdigits. Choose a source → target pair, seed and method. The third dataset stays unseen during training. **Find a correction** and **Find a regression** compare predictions with a baseline that uses the same number of target labels. The browser runs the saved classifier on each selected image. You can also inspect label coverage, feature gaps and imported reports.
+
+For a new run, paste “Unsupervised domain adaptation with DANN from USPS to MNIST for 6 epochs and seed 79.” Review the proposed direction, label count and defaults. Export the job, standalone Python or a notebook. New training runs on your CPU, independently of the recorded demo. The command line accepts a text passage or a text PDF. Use Python 3.12 and Node from the repository.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-domain.txt
+node deep_paper.cjs methods.txt --domain
+node deep_paper.cjs methods.txt --domain --run
+```
+
+Choose 6, 12 or 24 source epochs. **Compare all** with zero target labels runs source only, DANN and CORAL. A budget of 20, 50, 100 or 200 adds the supervised methods. Every job includes source only. Each supervised transfer job also includes target only. The runner downloads and verifies pinned data files in `.domain-data` on first use. For an exported job, use the repository runner and a new output directory.
+
+```sh
+python domain_runner.py domain-job.json --output trained
+python domain_runner.py trained/domain-job.json --replay trained
+# From the extracted offline pilot bundle
+python domain_runner.py USPS-MNIST-42/domain-job.json --data data --replay USPS-MNIST-42
+```
+
+The standalone export embeds its job and takes no positional argument. Load `domain-result.json` under **Inspect a local report**. Browser checks cover prediction counts and checkpoint structure. Python replay retrains and compares the complete report including weights. Exact numbers can vary across platforms.
+
+### What the models see
+
+All methods share a 64-unit ReLU classifier. Source training uses 2,048 randomly drawn labeled images, Adam at 0.003 and batches of 128. The recorded runs use 12 epochs. Source initialization and batch order match across the three zero-label methods.
+
+- **Source only** never trains on target images.
+- **[DANN](https://jmlr.org/papers/v17/15-239.html)** learns digit labels and trains a two-domain discriminator with a 32-unit hidden layer. A gradient reversal layer scales the reversed encoder gradient by 0.3 × tanh(5 × training progress).
+- **[Deep CORAL](https://arxiv.org/abs/1607.01719)** adds ten times the squared Frobenius distance between sample covariance matrices divided by 4 × 64². Both adaptation methods use the same 2,048 unlabeled target images.
+- **Target only**, **Frozen** and **Fine-tune** use the same first 50 randomly ordered target examples in each pilot. They train from scratch, update just the source classifier head, or update the entire source network, respectively. All three use 60 full-batch Adam updates at 0.003. The subset is unbalanced. At seed 10042 the 50 MNIST labels omit digit 2.
+
+### Results across six shifts
+
+Mean accuracy (%) across six ordered pairs and seeds 42, 5042 and 10042. Each model is evaluated after training on the first 50 test images per digit from each dataset. The 18 jobs yield 108 method results and 162,000 predictions, with shared controls and test images. These are small paired experiments. They do not establish performance on arbitrary domains or replicate the original papers' benchmark scores.
+
+| Method | Target labels | Source | Target | Unseen |
+| --- | ---: | ---: | ---: | ---: |
+| Source only | 0 | 90.42 | 37.34 | 37.34 |
+| DANN | 0 | 89.87 | 43.76 | 38.62 |
+| CORAL | 0 | 90.86 | 41.27 | 38.24 |
+| Target only | 50 | 33.21 | 72.38 | 33.21 |
+| Frozen | 50 | 61.68 | 56.41 | 35.19 |
+| Fine-tune | 50 | 59.16 | 71.91 | 36.71 |
+
+DANN gained 6.41 percentage points over source only on the target and 1.28 on the unseen dataset. Fine-tuning beat target only on USPS → MNIST (65.07% versus 60.27%) and fell behind on MNIST → Optdigits (78.00% versus 86.33%). The reported CORAL loss and distance between feature means use source and target test features after training. Both depend on feature scale. Smaller gaps alone cannot demonstrate better classification.
+
+The runner uses the original train/test splits of [MNIST](https://www.tensorflow.org/datasets/catalog/mnist), [USPS via LIBSVM](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#usps) and E. Alpaydin and C. Kaynak's [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49) (UCI, 1998, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). It rescales intensities and resizes images to 16×16 using bilinear interpolation. Differences in size, style and padding remain part of the shift.
 
 ## Active learning and annotation efficiency
 

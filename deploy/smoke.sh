@@ -46,6 +46,10 @@ grep -q '/demo/assets/meta.js' <<< "$demo"
 grep -q '/demo/assets/ssl.js' <<< "$demo"
 grep -q '/demo/assets/semi.js' <<< "$demo"
 grep -q '/demo/assets/active.js' <<< "$demo"
+grep -q '/demo/assets/domain.js' <<< "$demo"
+for asset in domain.js domain_runner.py requirements-domain.txt domain-{MNIST-USPS,MNIST-Optdigits,USPS-MNIST,USPS-Optdigits,Optdigits-MNIST,Optdigits-USPS}-{42,5042,10042}.json; do
+  curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
+done
 for asset in active.js active_runner.py requirements-active.txt active-{MNIST,Fashion-MNIST}-{25,50}-{42,5042,10042}.json; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done

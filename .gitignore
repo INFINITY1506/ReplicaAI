@@ -61,3 +61,5 @@ replica35-*/
 .semi-data/
 replica36-*/
 .active-data/
+replica37-*/
+.domain-data/

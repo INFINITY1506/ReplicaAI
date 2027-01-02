@@ -43,6 +43,7 @@ if(!current){
   const demos=toolbar(start)
   action(demos,'Run Iris example',()=>{load(example);execute()},'primary')
   action(demos,'Deep learning lab',()=>deep15.open())
+  action(demos,'Domain adaptation lab',()=>domain37.open())
   action(demos,'Active learning lab',()=>active36.open())
   action(demos,'Semi-supervised learning lab',()=>semi35.open())
   action(demos,'Self-supervised learning lab',()=>ssl34.open())
@@ -67,6 +68,7 @@ if(!current){
 function toolsMenu(){
   const root=panel('Research tools')
   for(const [name,summary,fn] of [
+    ['Domain adaptation lab','Compare DANN, CORAL and supervised transfer across three digit datasets. Inspect gains and failures.',()=>domain37.open()],
     ['Active learning lab','Compare acquisition strategies, review selected images and measure labels needed for a target accuracy.',()=>active36.open()],
     ['Semi-supervised learning lab','Compare FixMatch, Mean Teacher and other methods with limited labels. Inspect confident mistakes.',()=>semi35.open()],
     ['Self-supervised learning lab','Compare SimCLR, MoCo and BYOL using linear probes and nearest images.',()=>ssl34.open()],
@@ -198,6 +200,13 @@ function reviewPaper(section=null,proposal=null){
   for(const w of warnings)addEl(root,'p',w,'error')
   const study=inferStudy(section?section.text:doc.all)
   const passage=section?section.text:doc.all
+  const transfer=domain37.infer(passage)
+  if(transfer.detected){
+    const card=addEl(root,'div','','source'),c=transfer.config
+    addEl(card,'strong','Domain adaptation and transfer learning')
+    addEl(card,'p',transfer.issues.join('. ')||[c.method,c.source+' → '+c.target,'unseen '+domain37.held(c),c.epochs+' source epochs',c.labels+' target labels for supervised controls'].join(' / '))
+    action(toolbar(card),'Prepare domain adaptation run',()=>domain37.open(passage),'primary')
+  }
   const acquisition=active36.infer(passage)
   if(acquisition.detected){
     const card=addEl(root,'div','','source'),c=acquisition.config
@@ -341,7 +350,7 @@ function reviewPaper(section=null,proposal=null){
     addEl(card,'p',Object.values(llm.config).slice(0,3).join(' · ')||'Review the proposed training job.')
     action(toolbar(card),'Prepare LLM run',()=>llm17.open(passage),'primary')
   }
-  if(!acquisition.detected&&!semi.detected&&!ssl.detected&&!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
+  if((!transfer.detected||transfer.issues.length)&&!acquisition.detected&&!semi.detected&&!ssl.detected&&!meta.detected&&!federated.detected&&!continual.detected&&!llm.detected&&(deep.config.dataset||deep.config.framework||deep.config.architecture||deep.issues.length)){
     const card=addEl(root,'div','','source')
     addEl(card,'strong','Deep learning · external GPU')
     addEl(card,'p',[deep.config.dataset,deep.config.framework,deep.config.architecture].filter(Boolean).join(' · ')||'Review supported vision and text classification templates.')
