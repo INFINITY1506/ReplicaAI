@@ -25,6 +25,8 @@
 !/requirements-active.txt
 !domain_pilots/*.json
 !/requirements-domain.txt
+!xai_pilots/*.json
+!/requirements-xai.txt
 !/requirements-federated.txt
 !/requirements-continual.txt
 !/requirements-marl.txt

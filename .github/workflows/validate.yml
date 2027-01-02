@@ -41,6 +41,7 @@ jobs:
       - run: node deploy/test-semi.cjs
       - run: node deploy/test-active.cjs
       - run: node deploy/test-domain.cjs
+      - run: node deploy/test-xai.cjs
       - name: Exercise upstream DreamerV3 training and planning on CPU
         run: |
           python -m venv "$RUNNER_TEMP/world"
@@ -103,6 +104,11 @@ jobs:
           source "$RUNNER_TEMP/marl/bin/activate"
           python -m pip install -r requirements-domain.txt
           python -m unittest -v test_phase37
+      - name: Check prediction explanations and feature attribution on CPU
+        run: |
+          source "$RUNNER_TEMP/marl/bin/activate"
+          python -m pip install -r requirements-xai.txt
+          python -m unittest -v test_phase38
 
   container:
     runs-on: ubuntu-latest

@@ -32,6 +32,7 @@ ASSETS.update({name:ROOT/name for name in ('ssl.js','ssl_runner.py','requirement
 ASSETS.update({name:ROOT/name for name in ('semi.js','semi_runner.py','requirements-semi.txt')})
 ASSETS.update({name:ROOT/name for name in ('active.js','active_runner.py','requirements-active.txt')})
 ASSETS.update({name:ROOT/name for name in ('domain.js','domain_runner.py','requirements-domain.txt')})
+ASSETS.update({name:ROOT/name for name in ('xai_cnn.js','xai_math.js','xai.js','xai_runner.py','requirements-xai.txt')})
 DIGIT_DOMAINS = ('MNIST','USPS','Optdigits')
 for source in DIGIT_DOMAINS:
     for target in DIGIT_DOMAINS:
@@ -40,6 +41,9 @@ for source in DIGIT_DOMAINS:
                 name = f'domain-{source}-{target}-{seed}.json'
                 ASSETS[name] = ROOT / 'domain_pilots' / name
 for dataset in ('MNIST','Fashion-MNIST'):
+    for seed in (42,5042,10042):
+        name = f'xai-{dataset}-{seed}.json'
+        ASSETS[name] = ROOT / 'xai_pilots' / name
     for batch in (25,50):
         for seed in (42,5042,10042):
             name = f'active-{dataset}-{batch}-{seed}.json'

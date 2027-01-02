@@ -63,3 +63,5 @@ replica36-*/
 .active-data/
 replica37-*/
 .domain-data/
+replica38-*/
+.xai-data/

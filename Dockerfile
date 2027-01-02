@@ -29,6 +29,8 @@ COPY active_pilots /srv/active_pilots/
 COPY requirements-active.txt ./
 COPY domain_pilots /srv/domain_pilots/
 COPY requirements-domain.txt ./
+COPY xai_pilots /srv/xai_pilots/
+COPY requirements-xai.txt ./
 COPY requirements-continual.txt ./
 COPY requirements-marl.txt ./
 COPY requirements-world.txt ./

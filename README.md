@@ -1,6 +1,62 @@
-# ReplicaAI · Phase 37
+# ReplicaAI · Phase 38
 
 [Try the public demo](https://replicaai-lab-1506.onrender.com/) · Upload a text PDF or paste methods. Review the detected settings, run a supported experiment, export Python, verify the run and investigate discrepancies. The free service can take a minute to wake up.
+
+## Explainable AI and prediction explanations
+
+Open **Explainable AI lab**. Leave MNIST, seed 42, the first image and SHAP selected. Click **Hide top two**. Removing the top-center and bottom-center regions lowers the model's probability for 0 from 98.1% to 6.0% and changes the prediction to 9. **Restore image** brings the original back. Click any square on the heatmap to test another combination.
+
+Use **Next mistake** to inspect a wrong prediction. Switch **Explain class** to the true class to see the evidence for that alternative. **Mask baseline** replaces hidden regions with black pixels or the mean training image. Changing this setting recomputes the selected explanation and leaves the saved benchmark unchanged. Orange indicates positive contributions, blue indicates negative contributions, and Grad-CAM only shows positive activation. Each heatmap uses its own color scale.
+
+**Try your own image** accepts a PNG, JPEG or WebP up to 6 MB. Choose a tightly cropped digit or clothing item, ideally on a dark background. Images are resized to 18×18 grayscale in your browser. The lab runs the trained CNN and computes new explanations in the tab. These ten-class classifiers will still assign a class to unrelated images. The percentages are model probabilities and may be poorly calibrated.
+
+**Save explanation** includes the selected image, class, mask, weights and attribution data in a JSON file. **Save full report** downloads the original 50-case evaluation for use with **Inspect a local report**. An imported report's counts, image predictions and attribution totals are checked in the browser. Python replay verifies the full experiment by retraining.
+
+### Train a new model from a paper
+
+Paste “Integrated Gradients on Fashion-MNIST with a mean image baseline, 32 integration steps, 3 epochs and seed 73.” Review the detected settings before exporting a Python script, job or notebook. New training uses an external CPU. The repository command line also accepts a text PDF or a methods passage using Python 3.12 and Node.
+
+```sh
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-xai.txt
+node deep_paper.cjs methods.txt --xai
+node deep_paper.cjs methods.txt --xai --run
+```
+
+Choose MNIST or Fashion-MNIST, a single method or all four, 3, 6 or 12 epochs, a black or mean baseline, and 16, 32, 64, 128 or 256 midpoint steps for Integrated Gradients. The runner downloads and checks dataset hashes on first use. Use a fresh output directory. The standalone script embeds its job and takes no positional argument. Exact replay can depend on your CPU and software environment.
+
+```sh
+# Repository runner with an exported job
+python xai_runner.py xai-job.json --output trained
+python xai_runner.py trained/xai-job.json --replay trained
+# From the extracted offline pilot bundle
+python xai_runner.py MNIST-42/xai-job.json --data data --replay MNIST-42
+```
+
+### Attribution methods
+
+The score being explained is one class logit, the network output before softmax. The target stays fixed when masking changes the winning class. These implementations use a common grid of nine 6×6 regions and a fixed reference image.
+
+- **[SHAP](https://arxiv.org/abs/1705.07874)** computes exact Shapley values using all 512 combinations of visible regions. The nine contributions sum to the score difference from the reference.
+- **[LIME](https://arxiv.org/abs/1602.04938)** fits all 512 binary masks with weighted ridge regression. It uses cosine distance from the full image, Gaussian width 0.25, slope penalty 0.1 and a free intercept. Weighted R² is an in-sample diagnostic.
+- **[Grad-CAM](https://arxiv.org/abs/1610.02391)** averages gradients spatially for each of the 16 channels after the second ReLU. It applies ReLU to the weighted sum and aggregates the 9×9 map into the nine regions. The map itself does not depend on a baseline.
+- **[Integrated Gradients](https://proceedings.mlr.press/v70/sundararajan17a.html)** integrates the gradient along a straight path from the reference to the image. The lab displays the 18×18 map and the difference between its sum and the actual logit change.
+
+### What happened when we hid two regions?
+
+Each pilot trains a two-layer CNN with 8 and 16 convolutional channels, average pooling and a linear head on 4,096 randomly sampled training images. We use six epochs of Adam at 0.003 with batches of 128. Across seeds 42, 5042 and 10042, mean accuracy on the first 100 test examples of each class was **83.77% for MNIST** and **71.73% for Fashion-MNIST**.
+
+For each model we explain the first five test examples of every class, including mistakes. The same 50 examples per dataset appear in all three seeds. That gives 300 model–image pairs and 1,200 explanations. The pilots use black references and 64 integration steps. The table reports the mean decrease in the original predicted logit after hiding the two highest-ranked regions by signed score.
+
+| Ranking | MNIST | Fashion-MNIST |
+| --- | ---: | ---: |
+| Random pair, exact mean | 1.099 | 1.048 |
+| SHAP | 4.641 | 5.129 |
+| LIME | 4.640 | 5.129 |
+| Grad-CAM | 1.596 | 0.724 |
+| Integrated Gradients | 4.626 | 5.129 |
+
+Scores tied to nine decimal places share their rank. We average every valid mask at each removal count. Grad-CAM returned an all-zero map in 43 of 150 MNIST cases and 50 of 150 Fashion-MNIST cases. These contribute the random expectation. Its mean drop on Fashion-MNIST fell below random masking. This test measures dependence on a particular grid and replacement image. It favors methods that use those same perturbations and cannot establish causality or a universal method ranking.
 
 ## Domain adaptation and transfer learning
 

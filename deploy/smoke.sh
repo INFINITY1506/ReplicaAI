@@ -47,6 +47,10 @@ grep -q '/demo/assets/ssl.js' <<< "$demo"
 grep -q '/demo/assets/semi.js' <<< "$demo"
 grep -q '/demo/assets/active.js' <<< "$demo"
 grep -q '/demo/assets/domain.js' <<< "$demo"
+grep -q '/demo/assets/xai_cnn.js.*/demo/assets/xai_math.js.*/demo/assets/xai.js' <<< "$demo"
+for asset in xai_cnn.js xai_math.js xai.js xai_runner.py requirements-xai.txt xai-{MNIST,Fashion-MNIST}-{42,5042,10042}.json; do
+  curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
+done
 for asset in domain.js domain_runner.py requirements-domain.txt domain-{MNIST-USPS,MNIST-Optdigits,USPS-MNIST,USPS-Optdigits,Optdigits-MNIST,Optdigits-USPS}-{42,5042,10042}.json; do
   curl -fsS -H "$host" "$url/demo/assets/$asset" -o /dev/null
 done
